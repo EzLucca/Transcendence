@@ -1,0 +1,11 @@
+FROM golang:1.25-alpine
+
+WORKDIR /app
+
+COPY . .
+
+RUN if [ ! -f go.mod ]; then go mod init myapp; fi
+
+EXPOSE 8080
+
+CMD ["go", "run", "."]
