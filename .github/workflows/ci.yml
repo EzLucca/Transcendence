@@ -29,6 +29,8 @@ jobs:
 
       - name: Install pnpm
         uses: pnpm/action-setup@v6
+        with:
+          version: "12.3.4"
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -63,6 +65,7 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.mod
 
       - name: Check Go formatting
         # Format all Go files in the current directory using Go's standard formatter.
