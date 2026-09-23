@@ -1,0 +1,99 @@
+name: Continuous Integration
+
+# Run the same checks for pull requests and updates to main.
+on:
+  pull_request:
+    branches:
+      - main
+
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend lint and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: "12.3.4"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check frontend code style
+        run: pnpm lint
+
+      - name: Build the frontend
+        run: pnpm build
+
+  backend:
+    name: Backend format, vet, test, and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.mod
+
+      - name: Check Go formatting
+        # Format all Go files in the current directory using Go's standard formatter.
+        # Fail CI if gofmt changed any tracked files, meaning the committed code was not properly formatted.
+        run: |
+          gofmt -w .
+          git diff --exit-code -- .
+
+      - name: Check Go code for common mistakes
+        run: go vet ./...
+
+      - name: Run backend tests
+        run: go test ./...
+
+      - name: Build the backend
+        run: go build ./...
+
+  containers:
+    name: Full stack - build Docker images
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs:
+      - frontend
+      - backend
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Build the frontend and backend images
+        run: docker compose build
