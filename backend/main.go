@@ -85,9 +85,9 @@ func createUser(c *gin.Context) {
 	})
 }
 
-func main() {	
+func main() {
 	initDatabase()
-	
+
 	// Create a Gin router with default middleware.
 	// gin.Default() includes logging and panic recovery.
 	router := gin.Default()
@@ -105,4 +105,3 @@ func main() {
 
 	log.Fatal(router.Run(":8080"))
 }
-
