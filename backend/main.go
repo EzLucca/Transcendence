@@ -39,7 +39,8 @@ func getUsers(response http.ResponseWriter, request *http.Request) {
 }
 
 func main() {
-
+	initDatabase()
+	
 	http.HandleFunc("/api/health", func(response http.ResponseWriter, request *http.Request) {
 		fmt.Fprintln(response, "oooOK")
 	})
