@@ -20,19 +20,40 @@ type User struct {
 // response: Used to construct the HTTP response.
 // request: Pointer containing information about the incoming request.
 func getUsers(response http.ResponseWriter, request *http.Request) {
-
-	// []User is a slice (similar to std::vector<User>).
-	// := declares a variable with automatic type inference (similar to C++ auto).
-	users := []User{
-		{ID: 1, Username: "Waltteri", Email: "waltteri@heino.com"},
-		{ID: 2, Username: "User2", Email: "user2@example.com"},
+	// Query returns all matching rows from the database.
+	rows, err := db.Query("SELECT id, username, email FROM users")
+	if err != nil {
+		http.Error(response, "Failed to get users", http.StatusInternalServerError)
+		return
 	}
 
-	// Specify that the HTTP response contains JSON.
+	// db.Query() gives us a rows object that holds resources for the database query.
+	// defer schedules rows.Close() to run when getUsers() finishes,
+	// releasing those resources even if we return early.
+	defer rows.Close()
+
+	// Start with an empty slice where we'll store users from the database.
+	users := []User{}
+
+	// rows.Next() moves through the returned database rows one at a time.
+	for rows.Next() {
+		var user User
+
+		// Scan copies the columns from the current database row
+		// into our User struct fields.
+		err := rows.Scan(&user.ID, &user.Username, &user.Email)
+		if err != nil {
+			http.Error(response, "Failed to read user", http.StatusInternalServerError)
+			return
+		}
+
+		// append() adds an element to a slice.
+		// Similar idea to vector.push_back() in C++.
+		users = append(users, user)
+	}
+
 	response.Header().Set("Content-Type", "application/json")
 
-	// Convert the users slice to JSON and write it to the response.
-	// Go returns errors as values rather than using C++-style exceptions.
 	if err := json.NewEncoder(response).Encode(users); err != nil {
 		log.Println("Failed to encode users:", err)
 	}
