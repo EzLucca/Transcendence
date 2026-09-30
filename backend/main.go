@@ -59,6 +59,34 @@ func getUsers(response http.ResponseWriter, request *http.Request) {
 	}
 }
 
+// Handles POST /api/users and inserts a new user into the database.
+func createUser(response http.ResponseWriter, request *http.Request) {
+	var user User
+
+	// Decode the JSON request body into our User struct.
+	// &user gives Decode() the address so it can modify the struct.
+	err := json.NewDecoder(request.Body).Decode(&user)
+	if err != nil {
+		http.Error(response, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	// Execute an INSERT query.
+	// ? placeholders are replaced by the arguments after the SQL string.
+	_, err = db.Exec(
+		"INSERT INTO users (username, email) VALUES (?, ?)",
+		user.Username,
+		user.Email,
+	)
+	if err != nil {
+		http.Error(response, "Failed to create user", http.StatusInternalServerError)
+		return
+	}
+
+	// 201 Created is the standard HTTP status for successfully creating something.
+	response.WriteHeader(http.StatusCreated)
+}
+
 func main() {
 	initDatabase()
 	
@@ -68,6 +96,9 @@ func main() {
 
 	// Register a named handler for GET requests.
 	http.HandleFunc("GET /api/users", getUsers)
+
+	// POST request handler.
+	http.HandleFunc("POST /api/users", createUser)
 
 	fmt.Println("Server running on :8080")
 
