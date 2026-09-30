@@ -1,10 +1,11 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
+
+	"github.com/gin-gonic/gin"
 )
 
 // Structs work similarly to C/C++.
@@ -19,90 +20,89 @@ type User struct {
 // HTTP handler for GET /api/users.
 // response: Used to construct the HTTP response.
 // request: Pointer containing information about the incoming request.
-func getUsers(response http.ResponseWriter, request *http.Request) {
-	// Query returns all matching rows from the database.
-	rows, err := db.Query("SELECT id, username, email FROM users")
+func getUsers(c *gin.Context) {
+	rows, err := db.Query(
+		"SELECT id, username, email FROM users",
+	)
 	if err != nil {
-		http.Error(response, "Failed to get users", http.StatusInternalServerError)
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Failed to get users",
+		})
 		return
 	}
 
-	// db.Query() gives us a rows object that holds resources for the database query.
-	// defer schedules rows.Close() to run when getUsers() finishes,
-	// releasing those resources even if we return early.
 	defer rows.Close()
 
-	// Start with an empty slice where we'll store users from the database.
 	users := []User{}
 
-	// rows.Next() moves through the returned database rows one at a time.
 	for rows.Next() {
 		var user User
 
-		// Scan copies the columns from the current database row
-		// into our User struct fields.
-		err := rows.Scan(&user.ID, &user.Username, &user.Email)
+		err := rows.Scan(
+			&user.ID,
+			&user.Username,
+			&user.Email,
+		)
 		if err != nil {
-			http.Error(response, "Failed to read user", http.StatusInternalServerError)
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"error": "Failed to read user",
+			})
 			return
 		}
 
-		// append() adds an element to a slice.
-		// Similar idea to vector.push_back() in C++.
 		users = append(users, user)
 	}
 
-	response.Header().Set("Content-Type", "application/json")
-
-	if err := json.NewEncoder(response).Encode(users); err != nil {
-		log.Println("Failed to encode users:", err)
-	}
+	c.JSON(http.StatusOK, users)
 }
 
 // Handles POST /api/users and inserts a new user into the database.
-func createUser(response http.ResponseWriter, request *http.Request) {
+func createUser(c *gin.Context) {
 	var user User
 
-	// Decode the JSON request body into our User struct.
-	// &user gives Decode() the address so it can modify the struct.
-	err := json.NewDecoder(request.Body).Decode(&user)
-	if err != nil {
-		http.Error(response, "Invalid request body", http.StatusBadRequest)
+	// Read JSON request body into user.
+	if err := c.ShouldBindJSON(&user); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid request body",
+		})
 		return
 	}
 
-	// Execute an INSERT query.
-	// ? placeholders are replaced by the arguments after the SQL string.
-	_, err = db.Exec(
+	_, err := db.Exec(
 		"INSERT INTO users (username, email) VALUES (?, ?)",
 		user.Username,
 		user.Email,
 	)
 	if err != nil {
-		http.Error(response, "Failed to create user", http.StatusInternalServerError)
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Failed to create user",
+		})
 		return
 	}
 
-	// 201 Created is the standard HTTP status for successfully creating something.
-	response.WriteHeader(http.StatusCreated)
+	c.JSON(http.StatusCreated, gin.H{
+		"message": "User created",
+	})
 }
 
-func main() {
+func main() {	
 	initDatabase()
 	
-	http.HandleFunc("/api/health", func(response http.ResponseWriter, request *http.Request) {
-		fmt.Fprintln(response, "oooOK")
+	// Create a Gin router with default middleware.
+	// gin.Default() includes logging and panic recovery.
+	router := gin.Default()
+
+	router.GET("/api/health", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{
+			"status": "OK",
+		})
 	})
 
-	// Register a named handler for GET requests.
-	http.HandleFunc("GET /api/users", getUsers)
-
-	// POST request handler.
-	http.HandleFunc("POST /api/users", createUser)
+	router.GET("/api/users", getUsers)
+	router.POST("/api/users", createUser)
 
 	fmt.Println("Server running on :8080")
 
-	// Start the server. nil means use Go's default HTTP router.
-	// log.Fatal prints an error and terminates the program if the server fails.
-	log.Fatal(http.ListenAndServe(":8080", nil))
+	log.Fatal(router.Run(":8080"))
 }
+

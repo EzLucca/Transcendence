@@ -45,6 +45,7 @@ function App() {
   // Runs once when the component first mounts.
   useEffect(() => {
     fetchUsers()
+    console.log("useEffect ran")
   }, [])
 
   // Called when the registration form is submitted.
@@ -79,6 +80,7 @@ function App() {
 
         // Fetch the users again so the new user appears in the list.
         fetchUsers()
+
       })
       .catch(error => {
         setError(error.message)
