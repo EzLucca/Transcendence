@@ -1,121 +1,136 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useEffect, useState } from 'react'
 import './App.css'
 
+// TypeScript interface describing the JSON returned by Go.
+// Similar to our User struct in Go.
+interface User {
+  id: number
+  username: string
+  email: string
+}
+
 function App() {
-  const [count, setCount] = useState(0)
+
+  // Users returned by our backend.
+  const [users, setUsers] = useState<User[]>([])
+
+  // Error message if an API request fails.
+  const [error, setError] = useState('')
+
+  // State for the registration form inputs.
+  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
+
+  // Fetch all users from the backend.
+  // We keep this as its own function because we use it both
+  // when the page loads and after registering a new user.
+  const fetchUsers = () => {
+    fetch('/api/users')
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to fetch users')
+        }
+
+        // Convert the JSON response into JavaScript data.
+        return response.json()
+      })
+      .then((data: User[]) => {
+        setUsers(data)
+      })
+      .catch(error => {
+        setError(error.message)
+      })
+  }
+
+  // Runs once when the component first mounts.
+  useEffect(() => {
+    fetchUsers()
+    console.log("useEffect ran")
+  }, [])
+
+  // Called when the registration form is submitted.
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+
+    // Prevent the normal HTML form behavior of reloading the page.
+    event.preventDefault()
+
+    // Send the new user to our Go backend.
+    fetch('/api/users', {
+      method: 'POST',
+
+      // Tell the backend that the request body contains JSON.
+      headers: {
+        'Content-Type': 'application/json',
+      },
+
+      // Convert our JavaScript object into JSON.
+      body: JSON.stringify({
+        username: username,
+        email: email,
+      }),
+    })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to create user')
+        }
+
+        // Clear the form after successful registration.
+        setUsername('')
+        setEmail('')
+
+        // Fetch the users again so the new user appears in the list.
+        fetchUsers()
+
+      })
+      .catch(error => {
+        setError(error.message)
+      })
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get </h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
+    <main>
+
+      <h1>Register User</h1>
+
+      <form onSubmit={handleSubmit}>
+
+        <input
+          type="text"
+          placeholder="Username"
+          value={username}
+          // Update username state whenever the input changes.
+          onChange={event => setUsername(event.target.value)}
+          required
+        />
+
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          // Update email state whenever the input changes.
+          onChange={event => setEmail(event.target.value)}
+          required
+        />
+
+        <button type="submit">
+          Register
         </button>
-      </section>
 
-      <div className="ticks"></div>
+      </form>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      {error && <p>{error}</p>}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <h2>Registered Users</h2>
+
+      <ul>
+        {users.map(user => (
+          <li key={user.id}>
+            {user.username} - {user.email}
+          </li>
+        ))}
+      </ul>
+
+    </main>
   )
 }
 
