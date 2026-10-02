@@ -81,6 +81,7 @@ func createUser(c *gin.Context) {
 		user.Username,
 		user.Email,
 	)
+
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to create user",
