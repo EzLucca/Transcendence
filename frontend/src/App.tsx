@@ -58,14 +58,14 @@ function App() {
 
       // Tell the backend that the request body contains JSON.
       headers: {
-        "Content-Type": "application/json",
+        "Content-Type": "application/json"
       },
 
       // Convert our JavaScript object into JSON.
       body: JSON.stringify({
         username: username,
-        email: email,
-      }),
+        email: email
+      })
     })
       .then(async (response) => {
         //response.json returns a promise
