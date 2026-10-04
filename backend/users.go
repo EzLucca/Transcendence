@@ -1,9 +1,12 @@
 package main
 
 import (
+	"errors"
 	"net/http"
+	"strings"
 
 	"github.com/gin-gonic/gin"
+	sqlite "modernc.org/sqlite"
 )
 
 // Structs work similarly to C/C++.
@@ -87,10 +90,19 @@ func createUser(c *gin.Context) {
 	)
 
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Failed to create user",
-		})
-		return
+		var sqliteErr *sqlite.Error
+		// errors.As checks whether err is or contains, a *sqlite.Error
+		if errors.As(err, &sqliteErr) {
+			var errText string = sqliteErr.Error()
+			if strings.Contains(errText, "users.username (2067)") {
+				c.JSON(http.StatusConflict, gin.H{"error": "Username already exists"})
+			} else if strings.Contains(errText, "users.email (2067)") {
+				c.JSON(http.StatusConflict, gin.H{"error": "Email already exists"})
+			} else {
+				c.JSON(http.StatusConflict, gin.H{"error": "Failed to create user"})
+			}
+			return
+		}
 	}
 
 	c.JSON(http.StatusCreated, gin.H{
