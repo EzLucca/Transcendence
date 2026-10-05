@@ -1,12 +1,12 @@
 package main
 
 import (
+	"github.com/gin-gonic/gin"
+	"log"
 	"net/http"
 	"net/mail"
-	"log"
-	"unicode"
 	"strings"
-	"github.com/gin-gonic/gin"
+	"unicode"
 )
 
 // Structs work similarly to C/C++.
@@ -82,7 +82,7 @@ func createUser(c *gin.Context) {
 		})
 		return
 	}
-	
+
 	// parse email
 	{
 		if user.Email == "" {
