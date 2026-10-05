@@ -2,7 +2,10 @@ package main
 
 import (
 	"net/http"
-
+	"net/mail"
+	"log"
+	"unicode"
+	"strings"
 	"github.com/gin-gonic/gin"
 )
 
@@ -10,9 +13,9 @@ import (
 // Capitalized fields are exported (accessible from other packages).
 // JSON tags define the field names when converted to JSON.
 type User struct {
-	ID       int    `json:"id"`
-	Username string `json:"username"`
-	Email    string `json:"email"`
+	ID       int
+	Username string `json:"username" binding:"required"`
+	Email    string `json:"email" binding:"required"`
 }
 
 // HTTP handler for GET /api/users.
@@ -79,6 +82,37 @@ func createUser(c *gin.Context) {
 		})
 		return
 	}
+	
+	// parse email
+	{
+		if user.Email == "" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Empty email"})
+			return
+		}
+
+		_, err := mail.ParseAddress(user.Email)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid email"})
+			return
+		}
+
+		// check white space
+		for _, char := range user.Email {
+			if unicode.IsSpace(char) {
+				c.JSON(http.StatusBadRequest, gin.H{"error": "Email contains white spaces"})
+				return
+			}
+		}
+
+		at_loc := strings.IndexByte(user.Email, '@')
+		dot_loc := strings.IndexByte(user.Email, '.')
+
+		// expecting x@y.z format
+		if at_loc < 0 || dot_loc < 0 || dot_loc == len(user.Email)-1 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Unexpected email format"})
+			return
+		}
+	}
 
 	_, err := db.Exec(
 		"INSERT INTO users (username, email) VALUES (?, ?)",
@@ -87,6 +121,7 @@ func createUser(c *gin.Context) {
 	)
 
 	if err != nil {
+		log.Printf("err: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to create user",
 		})
