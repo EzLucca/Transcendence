@@ -30,7 +30,7 @@ func TestCreateDuplicateUsers(t *testing.T) {
 		);`)
 
 	if err != nil {
-		log.Fatal(err)
+		t.Fatal(err)
 	}
 
 	_, err = db.Exec("INSERT INTO users (username, email) VALUES (?, ?)",
@@ -68,23 +68,23 @@ func TestCreateDuplicateUsers(t *testing.T) {
 	}
 
 	//Test for duplicate email, same as above
-	requestNew := httptest.NewRequest(
+	request = httptest.NewRequest(
 		http.MethodPost,
 		"/api/users",
 		strings.NewReader(`{"username":"different","email":"test1@mail.com"}`),
 	)
-	requestNew.Header.Set("Content-Type", "application/json")
+	request.Header.Set("Content-Type", "application/json")
 
-	responseNew := httptest.NewRecorder()
+	response = httptest.NewRecorder()
 
-	router.ServeHTTP(responseNew, requestNew)
+	router.ServeHTTP(response, request)
 
 	if response.Code != http.StatusConflict {
 		t.Errorf("expected %d, got %d", http.StatusConflict, response.Code)
 	}
 
 	var expected string = `{"error":"Email already exists"}`
-	if response.Body.String() != expectedString {
-		t.Errorf("expected %s, got %s", expected, responseNew.Body.String())
+	if response.Body.String() != expected {
+		t.Errorf("expected %s, got %s", expected, response.Body.String())
 	}
 }

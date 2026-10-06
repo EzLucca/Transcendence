@@ -99,10 +99,13 @@ func createUser(c *gin.Context) {
 			} else if strings.Contains(errText, "users.email (2067)") {
 				c.JSON(http.StatusConflict, gin.H{"error": "Email already exists"})
 			} else {
-				c.JSON(http.StatusConflict, gin.H{"error": "Failed to create user"})
+				c.JSON(http.StatusConflict, gin.H{"error": "sqlite error"})
 			}
 			return
 		}
+		// failed for reason other than sqlite error
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create user"})
+		return
 	}
 
 	c.JSON(http.StatusCreated, gin.H{
