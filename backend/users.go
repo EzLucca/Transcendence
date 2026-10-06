@@ -13,7 +13,7 @@ import (
 // Capitalized fields are exported (accessible from other packages).
 // JSON tags define the field names when converted to JSON.
 type User struct {
-	ID       int
+	ID       int    `json:"id"`
 	Username string `json:"username" binding:"required"`
 	Email    string `json:"email" binding:"required"`
 }
@@ -111,6 +111,16 @@ func createUser(c *gin.Context) {
 		if at_loc < 0 || dot_loc < 0 || dot_loc == len(user.Email)-1 {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Unexpected email format"})
 			return
+		}
+
+		{
+			domain := user.Email[at_loc+1:]
+			dot_loc := strings.IndexByte(domain, '.')
+
+			if dot_loc < 0 {
+				c.JSON(http.StatusBadRequest, gin.H{"error": "Unexpected email format"})
+				return
+			}
 		}
 	}
 
