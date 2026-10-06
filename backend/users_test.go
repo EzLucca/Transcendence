@@ -2,7 +2,6 @@ package main
 
 import (
 	"database/sql"
-	"log"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -16,7 +15,7 @@ func TestCreateDuplicateUsers(t *testing.T) {
 
 	testDb, err := sql.Open("sqlite", ":memory:")
 	if err != nil {
-		log.Fatal(err)
+		t.Fatal(err)
 	}
 
 	db = testDb
@@ -37,6 +36,10 @@ func TestCreateDuplicateUsers(t *testing.T) {
 		"test1",
 		"test1@mail.com",
 	)
+
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	//prepare fake post request and response receiver
 	router := gin.New()
