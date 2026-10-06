@@ -49,7 +49,6 @@ func TestCreateDuplicateUsers(t *testing.T) {
 			`{"username":"test1","email":"different@mail.com"}`,
 		),
 	)
-
 	request.Header.Set("Content-Type", "application/json") //because createUser() expects JSON
 
 	response := httptest.NewRecorder()
@@ -59,12 +58,33 @@ func TestCreateDuplicateUsers(t *testing.T) {
 
 	//3. ASSERT
 
-	if response.Code != http.StatusConflict{
+	if response.Code != http.StatusConflict {
 		t.Errorf("expected %d, got %d", http.StatusConflict, response.Code)
 	}
 
 	var expectedString string = `{"error":"Username already exists"}`
 	if response.Body.String() != expectedString {
 		t.Errorf("expected %s, got %s", expectedString, response.Body.String())
+	}
+
+	//Test for duplicate email, same as above
+	requestNew := httptest.NewRequest(
+		http.MethodPost,
+		"/api/users",
+		strings.NewReader(`{"username":"different","email":"test1@mail.com"}`),
+	)
+	requestNew.Header.Set("Content-Type", "application/json")
+
+	responseNew := httptest.NewRecorder()
+
+	router.ServeHTTP(responseNew, requestNew)
+
+	if response.Code != http.StatusConflict {
+		t.Errorf("expected %d, got %d", http.StatusConflict, response.Code)
+	}
+
+	var expected string = `{"error":"Email already exists"}`
+	if response.Body.String() != expectedString {
+		t.Errorf("expected %s, got %s", expected, responseNew.Body.String())
 	}
 }
