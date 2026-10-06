@@ -2,8 +2,11 @@ package main
 
 import (
 	"errors"
+	"log"
 	"net/http"
+	"net/mail"
 	"strings"
+	"unicode"
 
 	"github.com/gin-gonic/gin"
 	sqlite "modernc.org/sqlite"
@@ -14,8 +17,8 @@ import (
 // JSON tags define the field names when converted to JSON.
 type User struct {
 	ID       int    `json:"id"`
-	Username string `json:"username"`
-	Email    string `json:"email"`
+	Username string `json:"username" binding:"required"`
+	Email    string `json:"email" binding:"required"`
 }
 
 // HTTP handler for GET /api/users.
@@ -83,6 +86,47 @@ func createUser(c *gin.Context) {
 		return
 	}
 
+	// parse email
+	{
+		if user.Email == "" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Empty email"})
+			return
+		}
+
+		_, err := mail.ParseAddress(user.Email)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid email"})
+			return
+		}
+
+		// check white space
+		for _, char := range user.Email {
+			if unicode.IsSpace(char) {
+				c.JSON(http.StatusBadRequest, gin.H{"error": "Email contains white spaces"})
+				return
+			}
+		}
+
+		at_loc := strings.IndexByte(user.Email, '@')
+		dot_loc := strings.IndexByte(user.Email, '.')
+
+		// expecting x@y.z format
+		if at_loc < 0 || dot_loc < 0 || dot_loc == len(user.Email)-1 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Unexpected email format"})
+			return
+		}
+
+		{
+			domain := user.Email[at_loc+1:]
+			dot_loc := strings.IndexByte(domain, '.')
+
+			if dot_loc < 0 {
+				c.JSON(http.StatusBadRequest, gin.H{"error": "Unexpected email format"})
+				return
+			}
+		}
+	}
+
 	_, err := db.Exec(
 		"INSERT INTO users (username, email) VALUES (?, ?)",
 		user.Username,
@@ -99,12 +143,15 @@ func createUser(c *gin.Context) {
 			} else if strings.Contains(errText, "users.email (2067)") {
 				c.JSON(http.StatusConflict, gin.H{"error": "Email already exists"})
 			} else {
-				c.JSON(http.StatusConflict, gin.H{"error": "sqlite error"})
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "sqlite error"})
 			}
 			return
 		}
 		// failed for reason other than sqlite error
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create user"})
+		log.Printf("err: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Failed to create user",
+		})
 		return
 	}
 
