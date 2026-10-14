@@ -1,4 +1,4 @@
-import type { User } from "../User"
+import type { User } from "../User";
 
 export async function getUsers(): Promise<User[]> {
   const response = await fetch('/api/users')

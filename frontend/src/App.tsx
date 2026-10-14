@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react"
-import UserForm from "./UserForm"
-import UserList from "./UserList"
-import { getUsers } from "./api/Users"
-import type { User } from "./User"
-import "./App.css"
+import { useEffect, useState } from "react";
+import UserForm from "./UserForm";
+import UserList from "./UserList";
+import { getUsers } from "./api/Users";
+import type { User } from "./User";
+import "./App.css";
 
 function App() {
     // React hook that store value and update it
