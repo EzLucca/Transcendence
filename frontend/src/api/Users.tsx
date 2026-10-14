@@ -1,4 +1,4 @@
-import type { User } from '../User'
+import type { User } from "../User"
 
 export async function getUsers(): Promise<User[]> {
   const response = await fetch('/api/users')
@@ -10,6 +10,7 @@ export async function getUsers(): Promise<User[]> {
   return response.json()
 }
 
+// async function that will save the user on the database
 export async function createUser( username: string, email: string): Promise<void> {
   const response = await fetch('/api/users', {
     method: 'POST',

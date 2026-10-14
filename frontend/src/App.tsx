@@ -32,7 +32,7 @@ function App() {
     }
 
     // Effect let a component connect to and synchronize with external systems
-    // will run this code after the component renders
+    // will run this code after the component change 
     // the [] means that it will run the effect once when the
     // component is first mounted
     useEffect(() => { fetchUsers() }, [])
