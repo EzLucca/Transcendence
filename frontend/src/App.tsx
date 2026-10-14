@@ -6,48 +6,50 @@ import type { User } from "./User";
 import "./App.css";
 
 function App() {
-    // React hook that store value and update it
-    // users = [] list of users and setUsers will update;
-    // error = '' clean the previous and in case of error
-    // setError will update the error value
-    const [users, setUsers] = useState<User[]>([])
-    const [error, setError] = useState('')
+  // React hook that store value and update it
+  // users = [] list of users and setUsers will update;
+  // error = '' clean the previous and in case of error
+  // setError will update the error value
+  const [users, setUsers] = useState<User[]>([]);
+  const [error, setError] = useState("");
 
-    // async means this function will work with a promise
-    // because it need to wait for something like a API request
+  // async means this function will work with a promise
+  // because it need to wait for something like a API request
 
-    const fetchUsers = async () => {
-        try {
-            setError('') // clean any old error
+  const fetchUsers = async () => {
+    try {
+      setError(""); // clean any old error
 
-            // getUsers() calls the api that might take long time
-            // So await wait until the getUsers give the result
-            const data = await getUsers()
+      // getUsers() calls the api that might take long time
+      // So await wait until the getUsers give the result
+      const data = await getUsers();
 
-            // update the data fetched as the users state
-            setUsers(data)
-        } catch (error) {
-            setError('Failed to fetch users')
-        }
+      // update the data fetched as the users state
+      setUsers(data);
+    } catch (error) {
+      setError("Failed to fetch users");
     }
+  };
 
-    // Effect let a component connect to and synchronize with external systems
-    // will run this code after the component change 
-    // the [] means that it will run the effect once when the
-    // component is first mounted
-    useEffect(() => { fetchUsers() }, [])
+  // Effect let a component connect to and synchronize with external systems
+  // will run this code after the component change
+  // the [] means that it will run the effect once when the
+  // component is first mounted
+  useEffect(() => {
+    fetchUsers();
+  }, []);
 
-    return (
-        <main>
-            <h1>Register User</h1>
+  return (
+    <main>
+      <h1>Register User</h1>
 
-            <UserForm onUserCreated={fetchUsers} />
+      <UserForm onUserCreated={fetchUsers} />
 
-            {error && <p>{error}</p>}
+      {error && <p>{error}</p>}
 
-            <UserList users={users} />
-        </main>
-    )
+      <UserList users={users} />
+    </main>
+  );
 }
 
-export default App
+export default App;
