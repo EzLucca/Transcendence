@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import UserForm from "./UserForm";
 import UserList from "./UserList";
 import { getUsers } from "./api/Users";
 import type { User } from "./User";
 import "./App.css";
+import NavigationBar from "./NavigationBar.tsx";
 
 function App() {
   // React hook that store value and update it
@@ -40,16 +42,27 @@ function App() {
   }, []);
 
   return (
-    <main>
-      <h1>Register User</h1>
+    <div className="app-shell">
+      <main className="main-content">
+        <section id="home-section" className="page-section">
+          <h1>Register User</h1>
+          <UserForm onUserCreated={fetchUsers} />
+          {error && <p className="error-message">{error}</p>}
+          <UserList users={users} />
+        </section>
 
-      <UserForm onUserCreated={fetchUsers} />
+        <section id="discover-section" className="page-section">
+          <h2>Discover</h2>
+          <p>Discover users and explore what's new.</p>
 
-      {error && <p>{error}</p>}
+          {/* Add your discovery content here */}
+        </section>
+      </main>
 
-      <UserList users={users} />
-    </main>
+      <NavigationBar />
+    </div>
   );
 }
 
 export default App;
+
