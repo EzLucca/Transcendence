@@ -40,7 +40,8 @@ function UserForm({ onUserCreated }: UserFormProps) {
       // it need the await to let the handleSubmit refresh before
       // leaving the try catch.
       await onUserCreated();
-    } catch (error) {
+    } catch (e) {
+      console.log(e);
       setError("Failed to create user");
     } finally {
       setLoading(false);
