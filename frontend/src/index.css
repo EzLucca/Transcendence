@@ -138,7 +138,7 @@ html {
 .top-nav {
   position: fixed;
   z-index: 100;
-  top: 0;
+  top: 0px;
   left: 0;
   right: 0;
   display: flex;
