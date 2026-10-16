@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
 import UserForm from "./UserForm";
 import UserList from "./UserList";
 import { getUsers } from "./api/Users";
