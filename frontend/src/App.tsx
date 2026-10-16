@@ -1,131 +1,60 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import UserForm from "./UserForm";
+import UserList from "./UserList";
+import { getUsers } from "./api/Users";
+import type { User } from "./User";
 import "./App.css";
-
-// TypeScript interface describing the JSON returned by Go.
-// Similar to our User struct in Go.
-interface User {
-  id: number;
-  username: string;
-  email: string;
-}
+import NavigationBar from "./NavigationBar.tsx";
 
 function App() {
-  // Users returned by our backend.
+  // React hook that store value and update it
+  // users = [] list of users and setUsers will update;
+  // error = '' clean the previous and in case of error
+  // setError will update the error value
   const [users, setUsers] = useState<User[]>([]);
-
-  // Error message if an API request fails.
   const [error, setError] = useState("");
 
-  // State for the registration form inputs.
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
+  // async means this function will work with a promise
+  // because it need to wait for something like a API request
 
-  // Fetch all users from the backend.
-  // We keep this as its own function because we use it both
-  // when the page loads and after registering a new user.
-  const fetchUsers = () => {
-    fetch("/api/users")
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Failed to fetch users");
-        }
+  const fetchUsers = async () => {
+    try {
+      setError(""); // clean any old error
 
-        // Convert the JSON response into JavaScript data.
-        return response.json();
-      })
-      .then((data: User[]) => {
-        setUsers(data);
-      })
-      .catch((error) => {
-        setError(error.message);
-      });
-  };
+      // getUsers() calls the api that might take long time
+      // So await wait until the getUsers give the result
+      const data = await getUsers();
 
-  // Runs once when the component first mounts.
-  useEffect(() => {
-    fetchUsers();
-    console.log("useEffect ran");
-  }, []);
-
-  // Called when the registration form is submitted.
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    // Prevent the normal HTML form behavior of reloading the page.
-    event.preventDefault();
-
-    // Send the new user to our Go backend.
-    fetch("/api/users", {
-      method: "POST",
-
-      // Tell the backend that the request body contains JSON.
-      headers: {
-        "Content-Type": "application/json"
-      },
-
-      // Convert our JavaScript object into JSON.
-      body: JSON.stringify({
-        username: username,
-        email: email
-      })
-    })
-      .then(async (response) => {
-        //response.json returns a promise
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.error);
-        }
-
-        // Clear the form after successful registration.
-        setUsername("");
-        setEmail("");
-
-        // Fetch the users again so the new user appears in the list.
-        fetchUsers();
-      })
-      .catch((error) => {
-        setError(error.message);
-      });
+      // update the data fetched as the users state
+      setUsers(data);
+    } catch (e){
+      console.log(e);
+      setError("Failed to fetch users");
+    }
   };
 
   return (
-    <main>
-      <h1>Register User</h1>
+    <div className="app-shell">
+      <main className="main-content">
+        <section id="home-section" className="page-section">
+          <h1>Register User</h1>
+          <UserForm onUserCreated={fetchUsers} />
+          {error && <p className="error-message">{error}</p>}
+          <UserList users={users} />
+        </section>
 
-      <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          placeholder="Username"
-          value={username}
-          // Update username state whenever the input changes.
-          onChange={(event) => setUsername(event.target.value)}
-          required
-        />
+        <section id="discover-section" className="page-section">
+          <h2>Discover</h2>
+          <p>Discover users and explore what's new.</p>
 
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          // Update email state whenever the input changes.
-          onChange={(event) => setEmail(event.target.value)}
-          required
-        />
+          {/* Add your discovery content here */}
+        </section>
+      </main>
 
-        <button type="submit">Register</button>
-      </form>
-
-      {error && <p>{error}</p>}
-
-      <h2>Registered Users</h2>
-
-      <ul>
-        {users.map((user) => (
-          <li key={user.id}>
-            {user.username} - {user.email}
-          </li>
-        ))}
-      </ul>
-    </main>
+      <NavigationBar />
+    </div>
   );
 }
 
 export default App;
+
