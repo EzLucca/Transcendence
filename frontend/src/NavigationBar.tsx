@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./App.css";
 
 type Tab = "Home" | "Discover" | "Create" | "Messages" | "Profile";
@@ -10,13 +10,6 @@ function NavigationBar (){
   const [popup, setPopup] = useState<"Create" | "Messages" | null>(null);
 
   const navigate = useNavigate();
-  const location = useLocation();
-
-  useEffect(() => {
-    if (location.pathname === "/profile") {
-      setActiveTab("Profile");
-    }
-  }, [location.pathname]);
 
   const handleTabClick = (tab: Tab) => {
     if (tab === "Home" || tab === "Discover") {

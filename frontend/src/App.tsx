@@ -27,18 +27,11 @@ function App() {
 
       // update the data fetched as the users state
       setUsers(data);
-    } catch (error) {
+    } catch (e){
+      console.log(e);
       setError("Failed to fetch users");
     }
   };
-
-  // Effect let a component connect to and synchronize with external systems
-  // will run this code after the component change
-  // the [] means that it will run the effect once when the
-  // component is first mounted
-  useEffect(() => {
-    fetchUsers();
-  }, []);
 
   return (
     <div className="app-shell">
