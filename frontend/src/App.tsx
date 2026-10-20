@@ -13,6 +13,7 @@ function App() {
   // setError will update the error value
   const [users, setUsers] = useState<User[]>([]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   // async means this function will work with a promise
   // because it need to wait for something like a API request
@@ -23,13 +24,16 @@ function App() {
 
       // getUsers() calls the api that might take long time
       // So await wait until the getUsers give the result
+      setLoading(true);
       const data = await getUsers();
 
       // update the data fetched as the users state
       setUsers(data);
-    } catch (e){
-      console.log(e);
-      setError("Failed to fetch users");
+    } catch (e) {
+      console.error(e);
+      setError(String(e));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -39,6 +43,7 @@ function App() {
         <section id="home-section" className="page-section">
           <h1>Register User</h1>
           <UserForm onUserCreated={fetchUsers} />
+          {loading && <p>loading users...</p>}
           {error && <p className="error-message">{error}</p>}
           <UserList users={users} />
         </section>
@@ -57,4 +62,3 @@ function App() {
 }
 
 export default App;
-
