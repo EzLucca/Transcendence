@@ -4,7 +4,7 @@ import UserList from "./UserList";
 import { getUsers } from "./api/Users";
 import type { User } from "./User";
 import "./App.css";
-import NavigationBar from "./NavigationBar.tsx";
+import NavigationBar from "./NavigationBar";
 
 function App() {
   // React hook that store value and update it
