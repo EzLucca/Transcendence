@@ -41,8 +41,8 @@ function UserForm({ onUserCreated }: UserFormProps) {
       // leaving the try catch.
       await onUserCreated();
     } catch (e) {
-      console.log(e);
-      setError("Failed to create user");
+      console.error(e);
+      setError(String(e));
     } finally {
       setLoading(false);
     }

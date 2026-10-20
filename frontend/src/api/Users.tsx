@@ -2,12 +2,13 @@ import type { User } from "../User";
 
 export async function getUsers(): Promise<User[]> {
   const response = await fetch("/api/users");
+  const data = await response.json();
 
   if (!response.ok) {
-    throw new Error("Failed to fetch users");
+    throw new Error(data.error);
   }
 
-  return response.json();
+  return data;
 }
 
 // async function that will save the user on the database
@@ -24,6 +25,7 @@ export async function createUser(username: string, email: string): Promise<void>
   });
 
   if (!response.ok) {
-    throw new Error("Failed to create user");
+    const data = await response.json();
+    throw new Error(data.error);
   }
 }
