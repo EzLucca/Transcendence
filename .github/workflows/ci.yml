@@ -45,6 +45,9 @@ jobs:
       - name: Check frontend code style
         run: pnpm lint
 
+      - name: Check frontend formatting
+        run: pnpm format:check
+
       - name: Build the frontend
         run: pnpm build
 

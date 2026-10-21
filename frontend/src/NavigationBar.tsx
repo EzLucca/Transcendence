@@ -4,8 +4,7 @@ import "./App.css";
 
 type Tab = "Home" | "Discover" | "Create" | "Messages" | "Profile";
 
-function NavigationBar (){
-
+function NavigationBar() {
   const [activeTab, setActiveTab] = useState<Tab>("Home");
   const [popup, setPopup] = useState<"Create" | "Messages" | null>(null);
 
@@ -16,9 +15,9 @@ function NavigationBar (){
       setPopup(null);
       setActiveTab(tab);
 
-      document.getElementById(
-        tab === "Home" ? "home-section" : "discover-section"
-      )?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document
+        .getElementById(tab === "Home" ? "home-section" : "discover-section")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
 
@@ -33,13 +32,10 @@ function NavigationBar (){
     navigate("/profile");
   };
 
-    return (
-        <>
+  return (
+    <>
       {popup && (
-        <div
-          className="popup-backdrop"
-          onClick={() => setPopup(null)}
-        >
+        <div className="popup-backdrop" onClick={() => setPopup(null)}>
           <section
             className="popup-panel"
             role="dialog"
@@ -47,17 +43,11 @@ function NavigationBar (){
             aria-labelledby="popup-title"
             onClick={(event) => event.stopPropagation()}
           >
-            <button
-              className="popup-close"
-              onClick={() => setPopup(null)}
-              aria-label="Close popup"
-            >
+            <button className="popup-close" onClick={() => setPopup(null)} aria-label="Close popup">
               ×
             </button>
 
-            <h2 id="popup-title">
-              {popup === "Create" ? "Create something new" : "Messages"}
-            </h2>
+            <h2 id="popup-title">{popup === "Create" ? "Create something new" : "Messages"}</h2>
 
             {popup === "Create" ? (
               <div>
@@ -75,13 +65,15 @@ function NavigationBar (){
       )}
 
       <nav className="top-nav" aria-label="Main navigation">
-        {([
-          { tab: "Home", icon: "⌂" },
-          { tab: "Discover", icon: "⌕" },
-          { tab: "Create", icon: "+" },
-          { tab: "Messages", icon: "✉" },
-          { tab: "Profile", icon: "♙" },
-        ] as const).map(({ tab, icon }) => (
+        {(
+          [
+            { tab: "Home", icon: "⌂" },
+            { tab: "Discover", icon: "⌕" },
+            { tab: "Create", icon: "+" },
+            { tab: "Messages", icon: "✉" },
+            { tab: "Profile", icon: "♙" }
+          ] as const
+        ).map(({ tab, icon }) => (
           <button
             key={tab}
             type="button"
@@ -90,22 +82,18 @@ function NavigationBar (){
             } ${tab === "Create" ? "create-tab" : ""}`}
             onClick={() => handleTabClick(tab)}
             aria-current={
-              activeTab === tab && tab !== "Create" && tab !== "Messages"
-                ? "page"
-                : undefined
+              activeTab === tab && tab !== "Create" && tab !== "Messages" ? "page" : undefined
             }
             aria-label={tab}
           >
             <span className="nav-icon" aria-hidden="true">
               {icon}
             </span>
-            <span className="nav-label">
-              {tab === "Create" ? "Create" : tab}
-            </span>
+            <span className="nav-label">{tab === "Create" ? "Create" : tab}</span>
           </button>
         ))}
       </nav>
-      </>
-    );
+    </>
+  );
 }
 export default NavigationBar;
