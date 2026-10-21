@@ -20,7 +20,7 @@
   --heading: system-ui, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
-    /* User login page */
+  /* User login page */
   font: 18px/145% var(--sans);
   font-size: 16px;
   letter-spacing: 0.18px;
@@ -37,7 +37,7 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-    /* User login page */
+/* User login page */
 body {
   margin: 0;
   font-family: Arial, sans-serif;

@@ -33,8 +33,8 @@ const initialConversations: Conversation[] = [
     info: "1-on-1 chat",
     messages: [
       { id: 1, sender: "@aino", text: "Hey! Are we still meeting Tuesday?" },
-      { id: 2, sender: "You", text: "Yes, Tuesday works" },
-    ],
+      { id: 2, sender: "You", text: "Yes, Tuesday works" }
+    ]
   },
   {
     id: "eero",
@@ -43,9 +43,7 @@ const initialConversations: Conversation[] = [
     preview: "Say hi",
     time: "18:07",
     info: "1-on-1 chat",
-    messages: [
-      { id: 1, sender: "@eero", text: "Hey, how's it going?" },
-    ],
+    messages: [{ id: 1, sender: "@eero", text: "Hey, how's it going?" }]
   },
   {
     id: "lotta",
@@ -56,8 +54,8 @@ const initialConversations: Conversation[] = [
     info: "1-on-1 chat",
     messages: [
       { id: 1, sender: "@lotta", text: "Early swim on Friday?" },
-      { id: 2, sender: "You", text: "Sounds good!" },
-    ],
+      { id: 2, sender: "You", text: "Sounds good!" }
+    ]
   },
   {
     id: "pekka",
@@ -66,7 +64,7 @@ const initialConversations: Conversation[] = [
     preview: "Say hi",
     time: "18:08",
     info: "1-on-1 chat",
-    messages: [{ id: 1, sender: "@pekka", text: "Hey!" }],
+    messages: [{ id: 1, sender: "@pekka", text: "Hey!" }]
   },
   {
     id: "mikko",
@@ -75,7 +73,7 @@ const initialConversations: Conversation[] = [
     preview: "Say hi",
     time: "18:08",
     info: "1-on-1 chat",
-    messages: [{ id: 1, sender: "@mikko", text: "What's up?" }],
+    messages: [{ id: 1, sender: "@mikko", text: "What's up?" }]
   },
   {
     id: "kaisaniemi-5k",
@@ -86,8 +84,8 @@ const initialConversations: Conversation[] = [
     info: "Session chat · 4 people",
     messages: [
       { id: 1, sender: "@sara", text: "See you at the gate" },
-      { id: 2, sender: "@joni", text: "Route is flat, easy pace" },
-    ],
+      { id: 2, sender: "@joni", text: "Route is flat, easy pace" }
+    ]
   },
   {
     id: "nuuksio",
@@ -98,8 +96,8 @@ const initialConversations: Conversation[] = [
     info: "Session chat · 5 people",
     messages: [
       { id: 1, sender: "@lotta", text: "Meet 08:45 at the fountain" },
-      { id: 2, sender: "@eero", text: "I'll be there!" },
-    ],
+      { id: 2, sender: "@eero", text: "I'll be there!" }
+    ]
   },
   {
     id: "climbing",
@@ -112,14 +110,14 @@ const initialConversations: Conversation[] = [
       {
         id: 1,
         sender: "@sara",
-        text: "I'm in. Beginner friendly please!",
+        text: "I'm in. Beginner friendly please!"
       },
       {
         id: 2,
         sender: "@joni",
-        text: "We'll start with easy routes.",
-      },
-    ],
+        text: "We'll start with easy routes."
+      }
+    ]
   },
   {
     id: "skate",
@@ -128,9 +126,7 @@ const initialConversations: Conversation[] = [
     preview: "pekka: That was a great jam",
     time: "Mon",
     info: "Past session",
-    messages: [
-      { id: 1, sender: "@pekka", text: "That was a great jam" },
-    ],
+    messages: [{ id: 1, sender: "@pekka", text: "That was a great jam" }]
   },
   {
     id: "judo",
@@ -139,32 +135,28 @@ const initialConversations: Conversation[] = [
     preview: "eero: Same time next week?",
     time: "Mon",
     info: "Past session",
-    messages: [
-      { id: 1, sender: "@eero", text: "Same time next week?" },
-    ],
-  },
+    messages: [{ id: 1, sender: "@eero", text: "Same time next week?" }]
+  }
 ];
 
 const conversationGroups = [
   { title: "Friends · 1-on-1", category: "friend" },
   { title: "Your sessions · Group chats", category: "session" },
   { title: "Your communities", category: "community" },
-  { title: "Past sessions", category: "past" },
+  { title: "Past sessions", category: "past" }
 ] as const;
 
 function MessageFormSession({ popup, onClose }: MessageFormProps) {
-  const [conversations, setConversations] =
-    useState<Conversation[]>(initialConversations);
+  const [conversations, setConversations] = useState<Conversation[]>(initialConversations);
 
-  const [selectedConversationId, setSelectedConversationId] =
-    useState("kaisaniemi-5k");
+  const [selectedConversationId, setSelectedConversationId] = useState("kaisaniemi-5k");
 
   const [mutedChats, setMutedChats] = useState<string[]>([]);
 
   const [mobileChatOpen, setMobileChatOpen] = useState(false);
 
   const selectedConversation = conversations.find(
-    (conversation) => conversation.id === selectedConversationId,
+    (conversation) => conversation.id === selectedConversationId
   );
 
   function handleSendMessage(event: React.FormEvent<HTMLFormElement>) {
@@ -182,9 +174,7 @@ function MessageFormSession({ popup, onClose }: MessageFormProps) {
           return conversation;
         }
 
-        const nextId =
-          Math.max(0, ...conversation.messages.map((message) => message.id)) +
-          1;
+        const nextId = Math.max(0, ...conversation.messages.map((message) => message.id)) + 1;
 
         return {
           ...conversation,
@@ -195,11 +185,11 @@ function MessageFormSession({ popup, onClose }: MessageFormProps) {
             {
               id: nextId,
               sender: "You",
-              text,
-            },
-          ],
+              text
+            }
+          ]
         };
-      }),
+      })
     );
 
     form.reset();
@@ -214,7 +204,7 @@ function MessageFormSession({ popup, onClose }: MessageFormProps) {
     setMutedChats((current) =>
       current.includes(selectedConversationId)
         ? current.filter((id) => id !== selectedConversationId)
-        : [...current, selectedConversationId],
+        : [...current, selectedConversationId]
     );
   }
 
@@ -240,10 +230,7 @@ function MessageFormSession({ popup, onClose }: MessageFormProps) {
         >
           {/* Header */}
           <div className="flex items-center justify-between gap-2 border-b-2 border-black p-4 sm:p-4">
-            <h2
-              id="messages-title"
-              className="font-mono text-2xl font-bold uppercase"
-            >
+            <h2 id="messages-title" className="font-mono text-2xl font-bold uppercase">
               Messages
             </h2>
             <ButtonNav onClick={onClose}>Close</ButtonNav>
@@ -252,7 +239,7 @@ function MessageFormSession({ popup, onClose }: MessageFormProps) {
           {/* Conversation groups */}
           {conversationGroups.map((group) => {
             const items = conversations.filter(
-              (conversation) => conversation.category === group.category,
+              (conversation) => conversation.category === group.category
             );
 
             return (
@@ -262,8 +249,7 @@ function MessageFormSession({ popup, onClose }: MessageFormProps) {
                 </div>
 
                 {items.map((item) => {
-                  const isSelected =
-                    selectedConversationId === item.id;
+                  const isSelected = selectedConversationId === item.id;
 
                   return (
                     <button
@@ -272,24 +258,18 @@ function MessageFormSession({ popup, onClose }: MessageFormProps) {
                       onClick={() => handleSelectConversation(item.id)}
                       aria-pressed={isSelected}
                       className={`flex w-full items-start justify-between gap-2 border-b border-black/10 px-4 py-3 text-left transition-colors ${
-                        isSelected
-                          ? "bg-[#FFD400]"
-                          : "hover:bg-[#FFD400]/60"
+                        isSelected ? "bg-[#FFD400]" : "hover:bg-[#FFD400]/60"
                       }`}
                     >
                       <span className="min-w-0">
-                        <span className="block font-mono text-sm font-bold">
-                          {item.name}
-                        </span>
+                        <span className="block font-mono text-sm font-bold">{item.name}</span>
 
                         <span className="mt-1 block truncate font-mono text-xs opacity-60">
                           {item.preview}
                         </span>
                       </span>
 
-                      <span className="shrink-0 font-mono text-[10px] opacity-50">
-                        {item.time}
-                      </span>
+                      <span className="shrink-0 font-mono text-[10px] opacity-50">{item.time}</span>
                     </button>
                   );
                 })}
@@ -299,8 +279,8 @@ function MessageFormSession({ popup, onClose }: MessageFormProps) {
 
           {/* Footer */}
           <div className="mt-auto border-t-2 border-dashed border-black p-4 font-mono text-[9px] leading-relaxed opacity-60">
-            FRIENDS, SESSIONS AND COMMUNITIES. SESSION CHATS MOVE TO PAST 48H
-            AFTER THE SESSION ENDS.
+            FRIENDS, SESSIONS AND COMMUNITIES. SESSION CHATS MOVE TO PAST 48H AFTER THE SESSION
+            ENDS.
           </div>
         </aside>
 
@@ -337,9 +317,7 @@ function MessageFormSession({ popup, onClose }: MessageFormProps) {
 
                 <div className="flex flex-wrap gap-2">
                   <ButtonNav onClick={handleMute}>
-                    {mutedChats.includes(selectedConversationId)
-                      ? "Unmute"
-                      : "Mute"}
+                    {mutedChats.includes(selectedConversationId) ? "Unmute" : "Mute"}
                   </ButtonNav>
 
                   {selectedConversation.category !== "friend" && (
@@ -347,14 +325,12 @@ function MessageFormSession({ popup, onClose }: MessageFormProps) {
                       onClick={() => {
                         setConversations((current) =>
                           current.filter(
-                            (conversation) =>
-                              conversation.id !== selectedConversationId,
-                          ),
+                            (conversation) => conversation.id !== selectedConversationId
+                          )
                         );
 
                         const nextConversation = conversations.find(
-                          (conversation) =>
-                            conversation.id !== selectedConversationId,
+                          (conversation) => conversation.id !== selectedConversationId
                         );
 
                         if (nextConversation) {
@@ -414,9 +390,7 @@ function MessageFormSession({ popup, onClose }: MessageFormProps) {
                   aria-label="Message"
                   className="min-w-0 flex-1 border-2 border-black bg-white px-3 py-3 font-mono text-xs outline-none placeholder:text-black/40 focus:bg-[#FFD400]"
                 />
-                <ButtonNav color="black">
-                      Send →
-                </ButtonNav>
+                <ButtonNav color="black">Send →</ButtonNav>
               </form>
             </>
           ) : (
