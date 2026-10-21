@@ -26,6 +26,6 @@ export async function createUser(username: string, email: string): Promise<void>
 
   if (!response.ok) {
     const data = await response.json();
-    throw new Error(data.error || "Failed to fetch users");
+    throw new Error(data.error || "Failed to create users");
   }
 }
