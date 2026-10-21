@@ -6,6 +6,7 @@ type ButtonNavProps = {
   color?: string;
   rotation?: string;
   textColor?: string;
+  className?: string;
 };
 
 function ButtonNav({
@@ -13,15 +14,22 @@ function ButtonNav({
   onClick,
   color = "#FFFFFF",
   rotation = "rotate-0",
-  textColor = "#000"
+  textColor = "#000",
+  className = "",
 }: ButtonNavProps) {
+
+const defaultTextColor =
+    color.toLowerCase() === "black" || color.toLowerCase() === "#000000"
+      ? "white"
+      : textColor;
+
   return (
     <button
       type="button"
       onClick={onClick}
       style={{
         backgroundColor: color,
-        color: textColor
+        "--button-text-color": defaultTextColor,
       }}
       className={`
             flex self-start shrink-0
@@ -32,6 +40,8 @@ function ButtonNav({
             font-mono font-bold
             text-[13px] uppercase
             ${rotation}
+            text-[color:var(--button-text-color)]
+            hover:text-black
             hover:rotate-0
             hover:-translate-x-0.5
             hover:-translate-y-[3px]

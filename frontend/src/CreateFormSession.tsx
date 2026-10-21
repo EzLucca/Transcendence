@@ -8,7 +8,7 @@ type CreateFormProps = {
   onClose: () => void;
 };
 
-function CreateForm({ popup, onClose }: CreateFormProps) {
+function CreateFormSession({ popup, onClose }: CreateFormProps) {
   const [sport, setSport] = useState<string>("Climbing");
   const [visibility, setVisibility] = useState<"Everyone" | "Just me">("Everyone");
   const [participants, setParticipants] = useState(10);
@@ -28,7 +28,7 @@ function CreateForm({ popup, onClose }: CreateFormProps) {
         aria-modal="true"
         aria-labelledby="create-form-title"
         onClick={(event) => event.stopPropagation()}
-        className="relative max-h-[90vh] w-full max-w-[500px] overflow-y-auto border-2 border-black bg-[#EFEFEA] p-5 shadow-[10px_10px_0_#C9503A] sm:p-6"
+        className="relative max-h-[90vh] max-w-[500px] overflow-y-auto border-2 border-black bg-[#EFEFEA] p-5 shadow-[10px_10px_0_#C9503A] sm:p-6"
       >
         {/* Header */}
         <div className="mb-6 flex items-center justify-between gap-3 border-b-2 border-black pb-4 pr-1">
@@ -166,4 +166,4 @@ function CreateForm({ popup, onClose }: CreateFormProps) {
   );
 }
 
-export default CreateForm;
+export default CreateFormSession;
