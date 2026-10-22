@@ -1,5 +1,5 @@
 import { useState } from "react";
-import ButtonNav from "./ButtonNav.tsx";
+import ButtonNav from "./ButtonNav";
 
 type MessageFormProps = {
   popup: "Create" | "Messages";
