@@ -1,11 +1,16 @@
 import "./App.css";
 
+type CSSVars = React.CSSProperties & {
+  [key: `--${string}`]: string | number | undefined;
+};
+
 type ButtonNavProps = {
   children: React.ReactNode;
   onClick?: () => void;
   color?: string;
   rotation?: string;
   textColor?: string;
+  type?: "button" | "submit" | "reset";
 };
 
 function ButtonNav({
@@ -13,19 +18,20 @@ function ButtonNav({
   onClick,
   color = "#FFFFFF",
   rotation = "rotate-0",
-  textColor = "#000"
+  textColor = "#000",
+  type = "button"
 }: ButtonNavProps) {
   const defaultTextColor =
     color.toLowerCase() === "black" || color.toLowerCase() === "#000000" ? "white" : textColor;
 
   return (
     <button
-      type="button"
+      type={type}
       onClick={onClick}
       style={{
         backgroundColor: color,
         "--button-text-color": defaultTextColor
-      }}
+      } as CSSVars}
       className={`
             flex self-start shrink-0
             items-center justify-center gap-2
