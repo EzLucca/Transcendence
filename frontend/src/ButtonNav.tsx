@@ -6,7 +6,6 @@ type ButtonNavProps = {
   color?: string;
   rotation?: string;
   textColor?: string;
-  className?: string;
 };
 
 function ButtonNav({
@@ -14,8 +13,7 @@ function ButtonNav({
   onClick,
   color = "#FFFFFF",
   rotation = "rotate-0",
-  textColor = "#000",
-  className = ""
+  textColor = "#000"
 }: ButtonNavProps) {
   const defaultTextColor =
     color.toLowerCase() === "black" || color.toLowerCase() === "#000000" ? "white" : textColor;

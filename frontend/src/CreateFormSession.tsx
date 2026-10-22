@@ -53,11 +53,13 @@ function CreateFormSession({ popup, onClose }: CreateFormProps) {
               <legend className={labelClass}>Sport</legend>
 
               <div className="flex flex-wrap gap-2">
-                {sports.map((item, index) => (
+                {sports.map((item) => (
                   <div key={item} className="font-mono text-xs font-bold">
                     <ButtonNav
-                      color={index === 0 ? "#000" : "#FFFFFF"}
-                      textColor={index === 0 ? "#FFFFFF" : "#000000"}
+                      color={sport === item ? "#000" : "#FFFFFF"}
+                      textColor={sport === item ? "#FFFFFF" : "#000000"}
+                      onClick={() => setSport(item)}
+                      type="button"
                     >
                       {item}
                     </ButtonNav>
@@ -73,12 +75,19 @@ function CreateFormSession({ popup, onClose }: CreateFormProps) {
               <div className="flex flex-wrap gap-2">
                 {(["Everyone", "Just me"] as const).map((item) => (
                   <div key={item} className="font-mono text-xs font-bold">
-                    <ButtonNav>{item}</ButtonNav>
+                    <ButtonNav
+                      color={visibility === item ? "#000" : "#FFFFFF"}
+                      textColor={visibility === item ? "#FFFFFF" : "#000000"}
+                      onClick={() => setVisibility(item)}
+                      type="button"
+                    >
+                      {item}
+                    </ButtonNav>
                   </div>
                 ))}
               </div>
 
-              <p className="mt-2 font-mono text-xs opacity-60 pt-5">
+              <p className="mt-2 pt-5 font-mono text-xs opacity-60">
                 {visibility === "Everyone"
                   ? "Shown in Discover so others can join."
                   : "Only you can see this session."}

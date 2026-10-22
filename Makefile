@@ -15,7 +15,9 @@ down: ## Stop containers
 logs: ## Follow container logs
 	docker compose logs -f
 
-frontend-lint: ## Run frontend ESLint
+frontend-lint: 
+	docker exec -it transcendence-frontend-1 sh -c "pnpm lint"
+frontend-format: 
 	docker exec -it transcendence-frontend-1 sh -c "pnpm format"
 
 backend-run: ## Run the Go backend
