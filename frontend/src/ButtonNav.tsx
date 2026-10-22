@@ -28,10 +28,12 @@ function ButtonNav({
     <button
       type={type}
       onClick={onClick}
-      style={{
-        backgroundColor: color,
-        "--button-text-color": defaultTextColor
-      } as CSSVars}
+      style={
+        {
+          backgroundColor: color,
+          "--button-text-color": defaultTextColor
+        } as CSSVars
+      }
       className={`
             flex self-start shrink-0
             items-center justify-center gap-2
