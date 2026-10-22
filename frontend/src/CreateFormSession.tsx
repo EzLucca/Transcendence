@@ -48,6 +48,7 @@ function CreateFormSession({ popup, onClose }: CreateFormProps) {
               // Connect your session creation logic here.
             }}
           >
+
             {/* Sport */}
             <fieldset>
               <legend className={labelClass}>Sport</legend>

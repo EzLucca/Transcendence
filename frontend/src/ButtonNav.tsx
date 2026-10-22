@@ -54,3 +54,5 @@ function ButtonNav({
     </button>
   );
 }
+
+export default ButtonNav;

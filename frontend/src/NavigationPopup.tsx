@@ -1,9 +1,4 @@
-<<<<<<< HEAD
-import CreateFormSession from "./CreateFormSession.tsx";
-import MessageFormSession from "./MessageFormSession.tsx";
-=======
-import CreateForm from "./CreateForm.tsx";
->>>>>>> b551583 (Redesign the navbar and the create session form)
+import CreateFormSession from "./CreateFormSession";
 
 type PopupType = "Create" | "Messages";
 
@@ -14,20 +9,13 @@ type NavigationPopupProps = {
 
 function NavigationPopup({ popup, onClose }: NavigationPopupProps) {
   if (popup === "Create") {
-<<<<<<< HEAD
     return <CreateFormSession popup={popup} onClose={onClose} />;
-=======
-    return <CreateForm popup={popup} onClose={onClose} />;
->>>>>>> b551583 (Redesign the navbar and the create session form)
   }
   return (
     <div
       className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-4"
       onClick={onClose}
     >
-<<<<<<< HEAD
-      <MessageFormSession popup={popup} onClose={onClose} />
-=======
       <section
         role="dialog"
         aria-modal="true"
@@ -49,7 +37,6 @@ function NavigationPopup({ popup, onClose }: NavigationPopupProps) {
 
         <p className="font-mono text-sm">Your messages will appear here.</p>
       </section>
->>>>>>> b551583 (Redesign the navbar and the create session form)
     </div>
   );
 }
