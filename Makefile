@@ -15,17 +15,10 @@ down: ## Stop containers
 logs: ## Follow container logs
 	docker compose logs -f
 
-frontend-install: ## Install frontend dependencies
-	cd frontend && pnpm install
-
-frontend-dev: ## Start frontend development server
-	cd frontend && pnpm dev
-
-frontend-build: ## Build frontend for production
-	cd frontend && pnpm build
-
-frontend-lint: ## Run frontend ESLint
-	cd frontend && pnpm lint
+frontend-lint: 
+	docker exec -it transcendence-frontend-1 sh -c "pnpm lint"
+frontend-format: 
+	docker exec -it transcendence-frontend-1 sh -c "pnpm format"
 
 backend-run: ## Run the Go backend
 	cd backend && go run .
