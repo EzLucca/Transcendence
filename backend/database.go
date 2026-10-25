@@ -3,6 +3,7 @@ package main
 import (
 	"database/sql"
 	"log"
+	"os"
 
 	// The underscore means we import the package for its side effects.
 	// We don't call sqlite functions directly; it registers itself
@@ -169,28 +170,34 @@ var db *sql.DB
 func initDatabase() {
 	var err error
 
-	// Open creates a database connection.
-	// "sqlite" specifies which database driver we're using.
-	db, err = sql.Open("sqlite", "/data/users.db")
-	if err != nil {
-		log.Fatal("Failed to open database:", err)
-	}
+	// NOTE(hieu): change this variable to true to initialize the db cleanly during schema change, fresh install, etc. there is probably better way to do this than directly changing the source code. but for our dev env, it's probably fine. for production stuff, we might need a more elaborate migration scheme specifically for this purpose.
+	clean_init := true
+	db_name := "/data/main.db"
 
-	// Raw SQL for creating our users table.
-	// Backticks in Go allow multi-line strings.
-	createTable := `
-		CREATE TABLE IF NOT EXISTS users (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
-			username TEXT NOT NULL UNIQUE,
-			email TEXT NOT NULL UNIQUE
-		);
-	`
+	if clean_init {
+		log.Println("Begin initializing database")
+		os.Remove(db_name)
 
-	// Exec executes SQL that doesn't return rows.
-	// The _ means we're intentionally ignoring the first return value.
-	_, err = db.Exec(createTable)
-	if err != nil {
-		log.Fatal("Failed to create users table:", err)
+		// Open creates a database connection.
+		// "sqlite" specifies which database driver we're using.
+		db, err = sql.Open("sqlite", db_name)
+		if err != nil {
+			log.Fatal("Failed to open database:", err)
+		}
+
+		for i := 0; i < len(create_queries); i++ {
+			_, err = db.Exec(create_queries[i])
+			if err != nil {
+				log.Fatal("statement: ", create_queries[i], err)
+			}
+		}
+
+		for i := 0; i < len(insert_queries); i++ {
+			_, err = db.Exec(insert_queries[i])
+			if err != nil {
+				log.Fatal("statement: ", insert_queries[i], err)
+			}
+		}
 	}
 
 	log.Println("Database initialized")
