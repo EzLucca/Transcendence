@@ -10,6 +10,158 @@ import (
 	_ "modernc.org/sqlite"
 )
 
+// NOTE(hieu): sqlite has _affinity_ instead of types https://sqlite.org/datatype3.html
+var create_queries = []string{
+	`CREATE TABLE IF NOT EXISTS "sports" (
+	"id" integer PRIMARY KEY AUTOINCREMENT,
+	"name" text,
+	"created_at" numeric
+	);`,
+
+	`CREATE TABLE IF NOT EXISTS "user_sports" (
+	"id" integer PRIMARY KEY AUTOINCREMENT,
+	sport_id integer,
+	user_id integer,
+	FOREIGN key(sport_id) REFERENCES sports(id),
+	FOREIGN key(user_id) REFERENCES users(id)
+	);
+	`,
+
+	`CREATE TABLE IF NOT EXISTS "users" (
+	"id" integer PRIMARY KEY AUTOINCREMENT,
+	"username" text,
+	"first_name" text,
+	"last_name" text,
+	"dob" text,
+	"email" text,
+	"created_at" numeric
+	);
+	`,
+	`CREATE TABLE IF NOT EXISTS "friendship" (
+	"id" integer PRIMARY KEY AUTOINCREMENT,
+	requester_id INTEGER,
+	receiver_id INTEGER,
+	status TEXT,
+	"created_at" NUMERIC,
+	"removed_at" NUMERIC,
+	FOREIGN key(requester_id) REFERENCES users(id),
+	FOREIGN key(receiver_id) REFERENCES users(id),
+	unique (requester_id, receiver_id)
+	);`,
+
+	`CREATE TABLE IF NOT EXISTS "availability" (
+	"id" integer PRIMARY KEY AUTOINCREMENT,
+	"day_of_the_week" text,
+	user_id integer,
+	time_slot_id integer,
+	FOREIGN key(user_id) REFERENCES users(id),
+	FOREIGN key(time_slot_id) REFERENCES time_slot(id)
+	);
+	`,
+	`CREATE TABLE IF NOT EXISTS "time_slot" (
+	"id" integer PRIMARY KEY AUTOINCREMENT,
+	"start_time" text,
+	"end_time" text
+	);
+	`,
+	`CREATE TABLE IF NOT EXISTS "sessions" (
+	"id" integer PRIMARY KEY AUTOINCREMENT,
+	sport_id integer,
+	"date" numeric,
+	"location" text,
+	"duration" numbers,
+	FOREIGN key(sport_id) REFERENCES sports(id)
+	);
+	`,
+	`CREATE TABLE IF NOT EXISTS "session_participants" (
+	"id" integer PRIMARY KEY AUTOINCREMENT,
+	session_id integer,
+	participant_id integer,
+	FOREIGN key(session_id) REFERENCES sessions(id),
+	FOREIGN key(participant_id) REFERENCES users(id)
+	);
+	`,
+}
+
+// NOTE(hieu): i asked the clanker to generate these test data 😆
+var insert_queries = []string{
+	// users
+	`INSERT INTO users (id, username, first_name, last_name, dob, email, created_at) VALUES
+	(1, 'jsmith',  'John',  'Smith',   '1992-03-14', 'john.smith@example.com',  '2026-01-05 09:00:00'),
+	(2, 'ajones',  'Alice', 'Jones',   '1995-07-22', 'alice.jones@example.com', '2026-01-06 10:30:00'),
+	(3, 'bwilson', 'Bob',   'Wilson',  '1988-11-02', 'bob.wilson@example.com',  '2026-01-08 14:15:00'),
+	(4, 'cmartin', 'Carla', 'Martin',  '1999-01-30', 'carla.martin@example.com','2026-01-10 08:45:00'),
+	(5, 'dlee',    'David', 'Lee',     '1990-09-09', 'david.lee@example.com',   '2026-01-12 18:20:00');`,
+
+	// sports
+	`INSERT INTO sports (id, name, created_at) VALUES
+	(1, 'Tennis',     '2026-01-01 00:00:00'),
+	(2, 'Basketball', '2026-01-01 00:00:00'),
+	(3, 'Running',    '2026-01-01 00:00:00'),
+	(4, 'Football',   '2026-01-01 00:00:00');`,
+
+	// time_slot
+	`INSERT INTO time_slot (id, start_time, end_time) VALUES
+	(1, '06:00', '08:00'),
+	(2, '12:00', '14:00'),
+	(3, '17:00', '19:00'),
+	(4, '19:00', '21:00');`,
+
+	// user_sports
+	`INSERT INTO user_sports (id, sport_id, user_id) VALUES
+	(1, 1, 1),
+	(2, 3, 1),
+	(3, 1, 2),
+	(4, 2, 2),
+	(5, 2, 3),
+	(6, 4, 3),
+	(7, 3, 4),
+	(8, 1, 4),
+	(9, 4, 5),
+	(10, 2, 5);`,
+
+	// friendship (created_at / removed_at as unix timestamps)
+	`INSERT INTO friendship (id, requester_id, receiver_id, status, created_at, removed_at) VALUES
+	(1, 1, 2, 'accepted', 1767744000, NULL),
+	(2, 1, 3, 'accepted', 1767830400, NULL),
+	(3, 2, 4, 'pending',  1767916800, NULL),
+	(4, 3, 5, 'accepted', 1768003200, 1769212800),
+	(5, 4, 1, 'declined', 1768089600, NULL),
+	(6, 5, 2, 'accepted', 1768176000, NULL);`,
+
+	// availability
+	`INSERT INTO availability (id, day_of_the_week, user_id, time_slot_id) VALUES
+	(1, 'Monday',    1, 3),
+	(2, 'Wednesday', 1, 3),
+	(3, 'Saturday',  1, 1),
+	(4, 'Monday',    2, 3),
+	(5, 'Tuesday',   2, 4),
+	(6, 'Saturday',  2, 1),
+	(7, 'Wednesday', 3, 2),
+	(8, 'Saturday',  3, 1),
+	(9, 'Friday',    4, 4),
+	(10, 'Sunday',   5, 2);`,
+
+	// sessions (date as unix timestamp, duration in minutes)
+	`INSERT INTO sessions (id, sport_id, date, location, duration) VALUES
+	(1, 1, 1770000000, 'Central Tennis Courts', 90),
+	(2, 2, 1770086400, 'Downtown Gym',          60),
+	(3, 3, 1770172800, 'Riverside Park',        45),
+	(4, 4, 1770259200, 'City Stadium',          120);`,
+
+	// session_participants
+	`INSERT INTO session_participants (id, session_id, participant_id) VALUES
+	(1, 1, 1),
+	(2, 1, 2),
+	(3, 2, 2),
+	(4, 2, 3),
+	(5, 2, 5),
+	(6, 3, 1),
+	(7, 3, 4),
+	(8, 4, 3),
+	(9, 4, 3);`,
+}
+
 // *sql.DB is a pointer to Go's database handle.
 // We'll use this variable throughout our backend.
 var db *sql.DB
