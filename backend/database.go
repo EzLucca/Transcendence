@@ -15,7 +15,7 @@ import (
 var create_queries = []string{
 	`CREATE TABLE IF NOT EXISTS "sports" (
 	"id" integer PRIMARY KEY AUTOINCREMENT,
-	"name" text,
+	"name" text not null unique,
 	"created_at" numeric
 	);`,
 
@@ -30,11 +30,11 @@ var create_queries = []string{
 
 	`CREATE TABLE IF NOT EXISTS "users" (
 	"id" integer PRIMARY KEY AUTOINCREMENT,
-	"username" text,
+	"username" text not null unique,
 	"first_name" text,
 	"last_name" text,
 	"dob" text,
-	"email" text,
+	"email" text not null unique,
 	"created_at" numeric
 	);
 	`,
