@@ -12,7 +12,7 @@ import (
 )
 
 // NOTE(hieu): sqlite has _affinity_ instead of types https://sqlite.org/datatype3.html
-var create_queries = []string{
+var Create_queries = []string{
 	`CREATE TABLE IF NOT EXISTS "sports" (
 	"id" integer PRIMARY KEY AUTOINCREMENT,
 	"name" text not null unique,
@@ -187,10 +187,10 @@ func initDatabase() {
 			log.Fatal("Failed to open database:", err)
 		}
 
-		for i := 0; i < len(create_queries); i++ {
-			_, err = db.Exec(create_queries[i])
+		for i := 0; i < len(Create_queries); i++ {
+			_, err = db.Exec(Create_queries[i])
 			if err != nil {
-				log.Fatal("statement: ", create_queries[i], err)
+				log.Fatal("statement: ", Create_queries[i], err)
 			}
 		}
 
