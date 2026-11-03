@@ -24,12 +24,12 @@ type User struct {
 // HTTP handler for GET /api/users.
 // response: Used to construct the HTTP response.
 // request: Pointer containing information about the incoming request.
-func getUsers(c *gin.Context) {
+func getUsers(ctx *gin.Context) {
 	rows, err := db.Query(
 		"SELECT id, username, email FROM users",
 	)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
+		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to get users",
 		})
 		return
@@ -48,7 +48,7 @@ func getUsers(c *gin.Context) {
 			&user.Email,
 		)
 		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{
+			ctx.JSON(http.StatusInternalServerError, gin.H{
 				"error": "Failed to read user",
 			})
 			return
@@ -60,27 +60,27 @@ func getUsers(c *gin.Context) {
 	err = rows.Err()
 
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
+		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to read user",
 		})
 		return
 	}
 
 	if len(users) == 0 {
-		c.JSON(http.StatusNotFound, gin.H{"message": "No users found"})
+		ctx.JSON(http.StatusNotFound, gin.H{"message": "No users found"})
 		return
 	}
 
-	c.JSON(http.StatusOK, users)
+	ctx.JSON(http.StatusOK, users)
 }
 
 // Handles POST /api/users and inserts a new user into the database.
-func createUser(c *gin.Context) {
+func createUser(ctx *gin.Context) {
 	var user User
 
 	// Read JSON request body into user.
-	if err := c.ShouldBindJSON(&user); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
+	if err := ctx.ShouldBindJSON(&user); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{
 			"error": "Invalid request body",
 		})
 		return
@@ -89,20 +89,20 @@ func createUser(c *gin.Context) {
 	// parse email
 	{
 		if user.Email == "" {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Empty email"})
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Empty email"})
 			return
 		}
 
 		_, err := mail.ParseAddress(user.Email)
 		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid email"})
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid email"})
 			return
 		}
 
 		// check white space
 		for _, char := range user.Email {
 			if unicode.IsSpace(char) {
-				c.JSON(http.StatusBadRequest, gin.H{"error": "Email contains white spaces"})
+				ctx.JSON(http.StatusBadRequest, gin.H{"error": "Email contains white spaces"})
 				return
 			}
 		}
@@ -112,7 +112,7 @@ func createUser(c *gin.Context) {
 
 		// expecting x@y.z format
 		if at_loc < 0 || dot_loc < 0 || dot_loc == len(user.Email)-1 {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Unexpected email format"})
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Unexpected email format"})
 			return
 		}
 
@@ -121,7 +121,7 @@ func createUser(c *gin.Context) {
 			dot_loc := strings.IndexByte(domain, '.')
 
 			if dot_loc < 0 {
-				c.JSON(http.StatusBadRequest, gin.H{"error": "Unexpected email format"})
+				ctx.JSON(http.StatusBadRequest, gin.H{"error": "Unexpected email format"})
 				return
 			}
 		}
@@ -139,23 +139,28 @@ func createUser(c *gin.Context) {
 		if errors.As(err, &sqliteErr) {
 			var errText string = sqliteErr.Error()
 			if strings.Contains(errText, "users.username (2067)") {
-				c.JSON(http.StatusConflict, gin.H{"error": "Username already exists"})
+				ctx.JSON(http.StatusConflict, gin.H{"error": "Username already exists"})
 			} else if strings.Contains(errText, "users.email (2067)") {
-				c.JSON(http.StatusConflict, gin.H{"error": "Email already exists"})
+				ctx.JSON(http.StatusConflict, gin.H{"error": "Email already exists"})
 			} else {
-				c.JSON(http.StatusInternalServerError, gin.H{"error": "sqlite error"})
+				log.Printf("err: %v", err)
+				ctx.JSON(http.StatusInternalServerError, gin.H{"error": "sqlite error"})
 			}
 			return
 		}
 		// failed for reason other than sqlite error
 		log.Printf("err: %v", err)
-		c.JSON(http.StatusInternalServerError, gin.H{
+		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to create user",
 		})
 		return
 	}
 
-	c.JSON(http.StatusCreated, gin.H{
-		"message": "User created",
+	ctx.JSON(http.StatusCreated, gin.H{
+		"username": user.Username,
+		"email": user.Email,
+		"firstname": user.FirstName,
+		"lastname": user.LastName,
+		"dob": user.DOB,
 	})
 }
