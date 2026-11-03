@@ -206,7 +206,6 @@ func initDatabase() {
 			log.Fatal("Failed to open database:", err)
 		}
 	}
-	defer db.Close()
 
 	log.Println("Database initialized")
 }

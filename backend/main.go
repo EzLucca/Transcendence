@@ -27,4 +27,5 @@ func main() {
 	fmt.Println("Server running on :8080")
 
 	log.Fatal(router.Run(":8080"))
+	defer db.Close()
 }
