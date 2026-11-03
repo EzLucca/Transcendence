@@ -16,12 +16,12 @@ import (
 // Capitalized fields are exported (accessible from other packages).
 // JSON tags define the field names when converted to JSON.
 type User struct {
-	ID         int     `json:"id"`        
-	Username   string  `json:"username"   binding:"required"`
-	Email      string  `json:"email"      binding:"required"`
-	FirstName  string  `json:"firstname"  binding:"required"`
-	LastName   string  `json:"lastname"   binding:"required"`
-	DOB        string  `json:"dob"        binding:"required"`
+	ID        int    `json:"id"`
+	Username  string `json:"username"   binding:"required"`
+	Email     string `json:"email"      binding:"required"`
+	FirstName string `json:"firstname"  binding:"required"`
+	LastName  string `json:"lastname"   binding:"required"`
+	DOB       string `json:"dob"        binding:"required"`
 }
 
 // HTTP handler for GET /api/users.
@@ -169,17 +169,17 @@ func createUser(ctx *gin.Context) {
 	}
 
 	id, err := result.LastInsertId()
-	if (err != nil) {
+	if err != nil {
 		log.Printf("err: %v", err)
 		id = -1
 	}
 
 	ctx.JSON(http.StatusCreated, gin.H{
-		"id": id,
-		"username": user.Username,
-		"email": user.Email,
+		"id":        id,
+		"username":  user.Username,
+		"email":     user.Email,
 		"firstname": user.FirstName,
-		"lastname": user.LastName,
-		"dob": user.DOB,
+		"lastname":  user.LastName,
+		"dob":       user.DOB,
 	})
 }
