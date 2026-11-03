@@ -16,9 +16,12 @@ import (
 // Capitalized fields are exported (accessible from other packages).
 // JSON tags define the field names when converted to JSON.
 type User struct {
-	ID       int    `json:"id"`
-	Username string `json:"username" binding:"required"`
-	Email    string `json:"email" binding:"required"`
+	ID         int     `json:"id"`        
+	Username   string  `json:"username"   binding:"required"`
+	Email      string  `json:"email"      binding:"required"`
+	FirstName  string  `json:"firstname"  binding:"required"`
+	LastName   string  `json:"lastname"   binding:"required"`
+	DOB        string  `json:"dob"        binding:"required"`
 }
 
 // HTTP handler for GET /api/users.
@@ -74,7 +77,13 @@ func getUsers(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, users)
 }
 
-// Handles POST /api/users and inserts a new user into the database.
+/* NOTE(hieu): Handles POST /api/users and inserts a new user into the database. send response with the created user
+Examples
+```
+curl -X POST localhost:8080/api/users -H 'Content-Type: application/json' -d '{"username": "hieu ", "email": "hie@er.com", "firstname": "hieu", "lastname": "plahm", "dob": "01/10/1991"}'
+```
+*/
+
 func createUser(ctx *gin.Context) {
 	var user User
 
@@ -127,10 +136,13 @@ func createUser(ctx *gin.Context) {
 		}
 	}
 
-	_, err := db.Exec(
-		"INSERT INTO users (username, email) VALUES (?, ?)",
+	result, err := db.Exec(
+		"INSERT INTO users (username, email, first_name, last_name, dob) VALUES (?, ?, ?, ?, ?)",
 		user.Username,
 		user.Email,
+		user.FirstName,
+		user.LastName,
+		user.DOB,
 	)
 
 	if err != nil {
@@ -156,7 +168,14 @@ func createUser(ctx *gin.Context) {
 		return
 	}
 
+	id, err := result.LastInsertId()
+	if (err != nil) {
+		log.Printf("err: %v", err)
+		id = -1
+	}
+
 	ctx.JSON(http.StatusCreated, gin.H{
+		"id": id,
 		"username": user.Username,
 		"email": user.Email,
 		"firstname": user.FirstName,
