@@ -27,7 +27,7 @@ function Home() {
 
   return (
     <main className="main-content">
-      <section id="home-section" className="page-section">
+      <section id="home" className="page-section">
         <h1>Register User</h1>
         <UserForm onUserCreated={fetchUsers} />
         {loading && <p>loading users...</p>}
@@ -35,7 +35,7 @@ function Home() {
         <UserList users={users} />
       </section>
 
-      <section id="discover-section" className="page-section">
+      <section id="discover" className="page-section">
         <h2>Discover</h2>
         <p>Discover users and explore what's new.</p>
       </section>

@@ -14,13 +14,22 @@ function NavigationBar() {
   const navigate = useNavigate();
 
   const handleTabClick = (tab: Tab) => {
-    if (tab === "Home" || tab === "Discover") {
+    if (tab === "Home") {
       setPopup(null);
       setActiveTab(tab);
 
-      document
-        .getElementById(tab === "Home" ? "home-section" : "discover-section")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      // Change the browser URL to /
+      navigate("/");
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    if (tab === "Discover") {
+      setPopup(null);
+      setActiveTab(tab);
+
+      navigate("/#discover");
+      document.getElementById("discover")?.scrollIntoView();
       return;
     }
 
