@@ -1,8 +1,8 @@
 import { useState } from "react";
-import UserForm from "../UserForm";
-import UserList from "../UserList";
-import { getUsers } from "../api/Users";
-import type { User } from "../User";
+import UserForm from "../features/users/UserForm";
+import UserList from "../features/users/UserList";
+import { getUsers } from "../features/users/users.api";
+import type { User } from "../features/users/user.types";
 
 function Home() {
   const [users, setUsers] = useState<User[]>([]);

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import ButtonNav from "./ButtonNav";
+import ButtonNav from "../../components/ui/ButtonNav";
 
-type MessageFormProps = {
+type MessagesPopupProps = {
   popup: "Create" | "Messages";
   onClose: () => void;
 };
@@ -146,7 +146,7 @@ const conversationGroups = [
   { title: "Past sessions", category: "past" }
 ] as const;
 
-function MessageFormSession({ popup, onClose }: MessageFormProps) {
+function MessagesPopup({ popup, onClose }: MessagesPopupProps) {
   const [conversations, setConversations] = useState<Conversation[]>(initialConversations);
 
   const [selectedConversationId, setSelectedConversationId] = useState("kaisaniemi-5k");
@@ -404,4 +404,4 @@ function MessageFormSession({ popup, onClose }: MessageFormProps) {
   );
 }
 
-export default MessageFormSession;
+export default MessagesPopup;

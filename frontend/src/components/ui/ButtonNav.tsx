@@ -1,4 +1,4 @@
-import "./App.css";
+import "../../App.css";
 
 type CSSVars = React.CSSProperties & {
   [key: `--${string}`]: string | number | undefined;

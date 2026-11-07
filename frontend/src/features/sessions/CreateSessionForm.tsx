@@ -1,14 +1,14 @@
 import { useState } from "react";
-import ButtonNav from "./ButtonNav";
+import ButtonNav from "../../components/ui/ButtonNav";
 
 const sports = ["Climbing", "Running", "Skate", "Swim", "Judo", "Gym", "Cycling", "Other"] as const;
 
-type CreateFormProps = {
+type CreateSessionFormProps = {
   popup: "Create" | "Messages";
   onClose: () => void;
 };
 
-function CreateFormSession({ popup, onClose }: CreateFormProps) {
+function CreateSessionForm({ popup, onClose }: CreateSessionFormProps) {
   const [sport, setSport] = useState<string>("Climbing");
   const [visibility, setVisibility] = useState<"Everyone" | "Just me">("Everyone");
   const [participants, setParticipants] = useState(10);
@@ -175,4 +175,4 @@ function CreateFormSession({ popup, onClose }: CreateFormProps) {
   );
 }
 
-export default CreateFormSession;
+export default CreateSessionForm;

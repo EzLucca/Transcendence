@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createUser } from "./api/Users";
+import { createUser } from "./users.api";
 
 // Interface describes the structure of the object
 // Here it useFormProps expects to receive a property called onUserCreated

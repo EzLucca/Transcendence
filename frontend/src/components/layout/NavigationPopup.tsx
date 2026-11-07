@@ -1,4 +1,4 @@
-import CreateFormSession from "./CreateFormSession";
+import CreateSessionForm from "../../features/sessions/CreateSessionForm";
 
 type PopupType = "Create" | "Messages";
 
@@ -9,7 +9,7 @@ type NavigationPopupProps = {
 
 function NavigationPopup({ popup, onClose }: NavigationPopupProps) {
   if (popup === "Create") {
-    return <CreateFormSession popup={popup} onClose={onClose} />;
+    return <CreateSessionForm popup={popup} onClose={onClose} />;
   }
   return (
     <div
