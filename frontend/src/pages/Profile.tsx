@@ -1,7 +1,7 @@
 function Profile() {
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10">
-      <h1 className="text-3xl font-semibold">Profile</h1>
+    <main className="px-4 py-10 lg:px-10">
+      <h1 className="font-title text-title">Profile</h1>
       <p className="mt-2">Welcome to your best profile.</p>
     </main>
   );
