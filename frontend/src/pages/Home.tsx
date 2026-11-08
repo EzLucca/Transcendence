@@ -3,6 +3,7 @@ import UserForm from "../features/users/UserForm";
 import UserList from "../features/users/UserList";
 import { getUsers } from "../features/users/users.api";
 import type { User } from "../features/users/user.types";
+import styles from "./Home.module.css";
 
 function Home() {
   const [users, setUsers] = useState<User[]>([]);
@@ -27,15 +28,15 @@ function Home() {
 
   return (
     <main className="page-layout">
-      <section id="home" className="page-section">
+      <section id="home" className={styles.home}>
         <h1>Register User</h1>
         <UserForm onUserCreated={fetchUsers} />
         {loading && <p>loading users...</p>}
-        {error && <p className="error-message">{error}</p>}
+        {error && <p className={styles.error}>{error}</p>}
         <UserList users={users} />
       </section>
 
-      <section id="discover" className="page-section">
+      <section id="discover" className={styles.discover}>
         <h2>Discover</h2>
         <p>Discover users and explore what's new.</p>
       </section>

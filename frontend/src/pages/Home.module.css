@@ -1,0 +1,15 @@
+.home {
+  padding: 16px 0 32px;
+}
+
+.discover {
+  min-height: 80vh;
+  padding: 32px 0;
+  scroll-margin-top: 24px;
+  border-top: 1px solid var(--border-color);
+}
+
+.error {
+  margin-top: 12px;
+  color: var(--error-color);
+}
