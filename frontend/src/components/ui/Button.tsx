@@ -5,10 +5,8 @@ function Button({ children, className = "", type = "button", ...buttonProps }: B
     <button
       type={type}
       className={`
-        min-h-11 border-2 border-main-text bg-content-bg px-4 py-2
-        font-mono text-button font-bold uppercase
-        hover:bg-highlight
-        focus-visible:outline-3 focus-visible:outline-focus focus-visible:outline-offset-3
+        button-text focus-ring min-h-11 border-2 border-main-text bg-content-bg px-4 py-2
+        hover:bg-highlight disabled:cursor-not-allowed disabled:opacity-50
         ${className}
       `}
       {...buttonProps}
