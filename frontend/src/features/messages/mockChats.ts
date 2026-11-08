@@ -1,10 +1,5 @@
 import type { Conversation } from "./messageTypes";
 
-// TODO: Replace these temporary values with real user and message data.
-export const defaultChatId = "kaisaniemi-5k";
-export const temporaryCurrentUser = "You";
-export const temporaryMessageTime = "Now";
-
 // TODO: Replace these temporary conversations with data from the backend.
 export const mockChats: Conversation[] = [
   {
@@ -16,7 +11,7 @@ export const mockChats: Conversation[] = [
     info: "1-on-1 chat",
     messages: [
       { id: 1, sender: "@aino", text: "Hey! Are we still meeting Tuesday?" },
-      { id: 2, sender: temporaryCurrentUser, text: "Yes, Tuesday works" }
+      { id: 2, sender: "You", text: "Yes, Tuesday works" }
     ]
   },
   {
@@ -37,7 +32,7 @@ export const mockChats: Conversation[] = [
     info: "1-on-1 chat",
     messages: [
       { id: 1, sender: "@lotta", text: "Early swim on Friday?" },
-      { id: 2, sender: temporaryCurrentUser, text: "Sounds good!" }
+      { id: 2, sender: "You", text: "Sounds good!" }
     ]
   },
   {
@@ -59,7 +54,7 @@ export const mockChats: Conversation[] = [
     messages: [{ id: 1, sender: "@mikko", text: "What's up?" }]
   },
   {
-    id: defaultChatId,
+    id: "kaisaniemi-5k",
     name: "Kaisaniemi 5K",
     category: "session",
     preview: "joni: Route is flat, easy pace",

@@ -2,6 +2,7 @@ import Button from "../../components/ui/Button";
 import type { Conversation } from "./messageTypes";
 
 type ChatListProps = {
+  mobileChatOpen: boolean;
   conversations: Conversation[];
   selectedConversationId: string;
   onSelectConversation: (id: string) => void;
@@ -16,13 +17,14 @@ const conversationGroups = [
 ] as const;
 
 function ChatList({
+  mobileChatOpen,
   conversations,
   selectedConversationId,
   onSelectConversation,
   onClose
 }: ChatListProps) {
   return (
-    <aside>
+    <aside className={`${mobileChatOpen ? "hidden" : "flex"} w-full flex-col md:flex md:w-80`}>
       <div>
         <h2 id="messages-title">Messages</h2>
         <Button onClick={onClose}>Close</Button>

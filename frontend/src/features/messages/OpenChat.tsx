@@ -3,6 +3,7 @@ import Button from "../../components/ui/Button";
 import type { Conversation } from "./messageTypes";
 
 type OpenChatProps = {
+  mobileChatOpen: boolean;
   conversation: Conversation | undefined;
   isMuted: boolean;
   onBack: () => void;
@@ -13,6 +14,7 @@ type OpenChatProps = {
 };
 
 function OpenChat({
+  mobileChatOpen,
   conversation,
   isMuted,
   onBack,
@@ -22,7 +24,7 @@ function OpenChat({
   onSendMessage
 }: OpenChatProps) {
   return (
-    <div>
+    <div className={`${mobileChatOpen ? "flex" : "hidden"} min-w-0 flex-1 flex-col md:flex`}>
       {conversation ? (
         <>
           <header>

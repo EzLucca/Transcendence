@@ -1,7 +1,7 @@
 import { useState } from "react";
 import ChatList from "./ChatList";
 import type { Conversation } from "./messageTypes";
-import { defaultChatId, mockChats, temporaryCurrentUser, temporaryMessageTime } from "./mockChats";
+import { mockChats } from "./mockChats";
 import OpenChat from "./OpenChat";
 
 type MessagesPopupProps = {
@@ -12,11 +12,11 @@ type MessagesPopupProps = {
 function MessagesPopup({ popup, onClose }: MessagesPopupProps) {
   const [conversations, setConversations] = useState<Conversation[]>(mockChats);
 
-  const [selectedConversationId, setSelectedConversationId] = useState(defaultChatId);
+  const [selectedConversationId, setSelectedConversationId] = useState("kaisaniemi-5k");
 
   const [mutedChats, setMutedChats] = useState<string[]>([]);
 
-  const [, setMobileChatOpen] = useState(false);
+  const [mobileChatOpen, setMobileChatOpen] = useState(false);
 
   const selectedConversation = conversations.find(
     (conversation) => conversation.id === selectedConversationId
@@ -41,13 +41,13 @@ function MessagesPopup({ popup, onClose }: MessagesPopupProps) {
 
         return {
           ...conversation,
-          preview: `${temporaryCurrentUser}: ${text}`,
-          time: temporaryMessageTime,
+          preview: `You: ${text}`,
+          time: "Now",
           messages: [
             ...conversation.messages,
             {
               id: nextId,
-              sender: temporaryCurrentUser,
+              sender: "You",
               text
             }
           ]
@@ -92,12 +92,14 @@ function MessagesPopup({ popup, onClose }: MessagesPopupProps) {
   return (
     <div onClick={onClose}>
       <section
+        className="flex"
         role="dialog"
         aria-modal="true"
         aria-labelledby="messages-title"
         onClick={(event) => event.stopPropagation()}
       >
         <ChatList
+          mobileChatOpen={mobileChatOpen}
           conversations={conversations}
           selectedConversationId={selectedConversationId}
           onSelectConversation={handleSelectConversation}
@@ -105,6 +107,7 @@ function MessagesPopup({ popup, onClose }: MessagesPopupProps) {
         />
 
         <OpenChat
+          mobileChatOpen={mobileChatOpen}
           conversation={selectedConversation}
           isMuted={mutedChats.includes(selectedConversationId)}
           onBack={() => setMobileChatOpen(false)}
