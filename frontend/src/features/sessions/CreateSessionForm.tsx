@@ -1,5 +1,9 @@
 import { useState } from "react";
+import Popup from "../../components/ui/Popup";
 import Button from "../../components/ui/Button";
+import InputField from "../../components/ui/InputField";
+import TextAreaField from "../../components/ui/TextAreaField";
+import NumberSelector from "../../components/ui/NumberSelector";
 
 const sports = ["Climbing", "Running", "Skate", "Swim", "Judo", "Gym", "Cycling", "Other"] as const;
 
@@ -14,127 +18,77 @@ function CreateSessionForm({ popup, onClose }: CreateSessionFormProps) {
   const [participants, setParticipants] = useState(10);
 
   return (
-    <div onClick={onClose}>
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="create-form-title"
-        onClick={(event) => event.stopPropagation()}
-      >
-        {/* Header */}
-        <div>
-          <h2 id="create-form-title">New Session</h2>
+    <Popup title="New Session" onClose={onClose}>
+      {popup === "Create" && (
+        <form
+          className="space-y-6"
+          onSubmit={(event) => {
+            event.preventDefault();
+            // Connect your session creation logic here.
+          }}
+        >
+          {/* Sport */}
+          <fieldset className="space-y-3">
+            <legend className="label-text">Sport</legend>
 
-          <Button onClick={onClose}>Close ✕</Button>
-        </div>
+            <div className="option-list">
+              {sports.map((item) => (
+                <Button key={item} onClick={() => setSport(item)} type="button">
+                  {item}
+                </Button>
+              ))}
+            </div>
+          </fieldset>
 
-        {popup === "Create" && (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              // Connect your session creation logic here.
-            }}
-          >
-            {/* Sport */}
-            <fieldset>
-              <legend>Sport</legend>
+          {/* Visibility */}
+          <fieldset className="space-y-3">
+            <legend className="label-text">Who can see it</legend>
 
-              <div>
-                {sports.map((item) => (
-                  <div key={item}>
-                    <Button onClick={() => setSport(item)} type="button">
-                      {item}
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            </fieldset>
-
-            {/* Visibility */}
-            <fieldset>
-              <legend>Who can see it</legend>
-
-              <div>
-                {(["Everyone", "Just me"] as const).map((item) => (
-                  <div key={item}>
-                    <Button onClick={() => setVisibility(item)} type="button">
-                      {item}
-                    </Button>
-                  </div>
-                ))}
-              </div>
-
-              <p>
-                {visibility === "Everyone"
-                  ? "Shown in Discover so others can join."
-                  : "Only you can see this session."}
-              </p>
-            </fieldset>
-
-            {/* Title */}
-            <label>
-              <span>Title</span>
-              <input name="title" required placeholder="Sunday long run" />
-            </label>
-
-            {/* Date and time */}
-            <div>
-              <label>
-                <span>Date</span>
-                <input name="date" type="date" required />
-              </label>
-
-              <label>
-                <span>Time</span>
-                <input name="time" type="time" required />
-              </label>
+            <div className="option-list">
+              {(["Everyone", "Just me"] as const).map((item) => (
+                <Button key={item} onClick={() => setVisibility(item)} type="button">
+                  {item}
+                </Button>
+              ))}
             </div>
 
-            {/* Location */}
-            <label>
-              <span>Location</span>
-              <input name="location" required placeholder="e.g. Kallio" />
-            </label>
+            <p>
+              {visibility === "Everyone"
+                ? "Shown in Discover so others can join."
+                : "Only you can see this session."}
+            </p>
+          </fieldset>
 
-            {/* Description */}
-            <label>
-              <span>Short description</span>
-              <textarea name="description" rows={2} placeholder="Easy pace, 10 km. Coffee after." />
-            </label>
+          <InputField label="Title" name="title" required placeholder="Sunday long run" />
 
-            {/* Max participants */}
-            <fieldset>
-              <legend>Max participants</legend>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <InputField label="Date" name="date" type="date" required />
+            <InputField label="Time" name="time" type="time" required />
+          </div>
 
-              <div>
-                <button
-                  type="button"
-                  disabled={participants <= 1}
-                  onClick={() => setParticipants((n) => Math.max(1, n - 1))}
-                  aria-label="Decrease participants"
-                >
-                  −
-                </button>
+          <InputField label="Location" name="location" required placeholder="e.g. Kallio" />
 
-                <div>{participants}</div>
+          {/* Description */}
+          <TextAreaField
+            label="Short description"
+            name="description"
+            rows={2}
+            placeholder="Easy pace, 10 km. Coffee after."
+          />
 
-                <button
-                  type="button"
-                  disabled={participants >= 100}
-                  onClick={() => setParticipants((n) => Math.min(100, n + 1))}
-                  aria-label="Increase participants"
-                >
-                  +
-                </button>
-              </div>
-            </fieldset>
+          <NumberSelector
+            label="Max participants"
+            value={participants}
+            min={1}
+            max={100}
+            onChange={setParticipants}
+          />
 
-            {/* Submit */}
-            <button type="submit">Create session →</button>
-          </form>
-        )}
-      </section>
-    </div>
+          {/* Submit */}
+          <Button type="submit">Create session →</Button>
+        </form>
+      )}
+    </Popup>
   );
 }
 
