@@ -26,9 +26,9 @@ function Home() {
   };
 
   return (
-    <main className="px-4 py-10 lg:px-10">
+    <main className="page-layout">
       <section id="home" className="space-y-4">
-        <h1 className="font-title text-title">Home</h1>
+        <h1 className="page-title">Home</h1>
 
         <CreateUserForm onUserCreated={fetchUsers} />
 
@@ -39,8 +39,8 @@ function Home() {
       </section>
 
       <section id="discover" className="mt-15 space-y-2">
-        <h2 className="font-title text-section">Discover</h2>
-        <p>Discover users and explore what's new.</p>
+        <h2 className="section-title">Discover</h2>
+        <p className="intro-text">Discover users and explore what's new.</p>
       </section>
     </main>
   );

@@ -48,25 +48,32 @@ function NavigationBar() {
   return (
     <>
       {popup && <NavigationPopup popup={popup} onClose={() => setPopup(null)} />}
-      <nav aria-label="Main navigation">
-        {/* Hamburger button: mobile only */}
-        <button
-          type="button"
+
+      <nav
+        aria-label="Main navigation"
+        className="sticky top-0 z-50 border-b-2 border-main-text bg-content-bg px-4 py-3 lg:px-10"
+      >
+        <Button
+          className="md:hidden"
           onClick={() => setOpen(!open)}
           aria-label={open ? "Close navigation" : "Open navigation"}
           aria-expanded={open}
         >
           Menu
-        </button>
+        </Button>
 
-        {/* Navigation items */}
-        <div>
+        <div
+          className={`
+          ${open ? "flex" : "hidden"}
+          mt-3 flex-col gap-2
+          md:mt-0 md:flex md:flex-row md:justify-center
+        `}
+        >
           {tabs.map((tab) => (
             <Button
               key={tab}
-              onClick={() => {
-                handleTabClick(tab);
-              }}
+              className={`w-full md:w-auto ${activeTab === tab ? "bg-highlight" : ""}`}
+              onClick={() => handleTabClick(tab)}
               aria-current={
                 activeTab === tab && tab !== "Create" && tab !== "Messages" ? "page" : undefined
               }
