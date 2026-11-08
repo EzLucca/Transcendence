@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { createUser } from "./usersApi";
+import InputField from "../../components/ui/InputField";
+import Button from "../../components/ui/Button";
 
 // Interface describes the structure of the object
 // Here it useFormProps expects to receive a property called onUserCreated
@@ -49,8 +51,9 @@ function CreateUserForm({ onUserCreated }: CreateUserFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input
+    <form className="grid max-w-md gap-4" onSubmit={handleSubmit}>
+      <InputField
+        label="Username"
         type="text"
         placeholder="Username"
         value={username}
@@ -58,7 +61,8 @@ function CreateUserForm({ onUserCreated }: CreateUserFormProps) {
         required
       />
 
-      <input
+      <InputField
+        label="Email"
         type="email"
         placeholder="Email"
         value={email}
@@ -66,11 +70,11 @@ function CreateUserForm({ onUserCreated }: CreateUserFormProps) {
         required
       />
 
-      <button type="submit" disabled={loading}>
+      <Button className="justify-self-start" type="submit" disabled={loading}>
         {loading ? "Registering..." : "Register"}
-      </button>
+      </Button>
 
-      {error && <p>{error}</p>}
+      {error && <p className="text-error">{error}</p>}
     </form>
   );
 }
