@@ -8,7 +8,6 @@ type ChatListProps = {
   onClose: () => void;
 };
 
-// These hard-coded groups and labels come from the original MessagesPopup UI.
 const conversationGroups = [
   { title: "Friends · 1-on-1", category: "friend" },
   { title: "Your sessions · Group chats", category: "session" },

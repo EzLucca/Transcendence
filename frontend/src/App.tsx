@@ -6,7 +6,7 @@ import NavigationBar from "./components/layout/NavigationBar";
 function App() {
   return (
     <BrowserRouter>
-      <div>
+      <div className="min-h-screen bg-page-bg text-main-text font-sans">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/profile" element={<Profile />} />

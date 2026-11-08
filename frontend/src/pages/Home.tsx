@@ -26,17 +26,20 @@ function Home() {
   };
 
   return (
-    <main>
-      <section id="home">
-        <h1>Register User</h1>
+    <main className="mx-auto max-w-5xl px-6 py-10">
+      <section id="home" className="space-y-4">
+        <h1 className="text-3xl font-semibold">Register User</h1>
+
         <CreateUserForm onUserCreated={fetchUsers} />
+
         {loading && <p>loading users...</p>}
-        {error && <p>{error}</p>}
+        {error && <p className="text-error">{error}</p>}
+
         <UserList users={users} />
       </section>
 
-      <section id="discover">
-        <h2>Discover</h2>
+      <section id="discover" className="mt-12 space-y-2">
+        <h2 className="text-2xl font-semibold">Discover</h2>
         <p>Discover users and explore what's new.</p>
       </section>
     </main>

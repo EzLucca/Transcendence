@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+@theme {
+  --color-page-bg: #efefea;
+  --color-content-bg: #ffffff;
+  --color-main-text: #0a0a0a;
+  --color-highlight: #ffd400;
+  --color-error: #dc2626;
+}
