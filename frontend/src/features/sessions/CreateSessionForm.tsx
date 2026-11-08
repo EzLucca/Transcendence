@@ -13,7 +13,7 @@ type CreateSessionFormProps = {
 };
 
 function CreateSessionForm({ popup, onClose }: CreateSessionFormProps) {
-  const [, setSport] = useState<string>("Climbing");
+  const [sport, setSport] = useState<string>("Climbing");
   const [visibility, setVisibility] = useState<"Everyone" | "Just me">("Everyone");
   const [participants, setParticipants] = useState(10);
 
@@ -33,7 +33,13 @@ function CreateSessionForm({ popup, onClose }: CreateSessionFormProps) {
 
             <div className="option-list">
               {sports.map((item) => (
-                <Button key={item} onClick={() => setSport(item)} type="button">
+                <Button
+                  key={item}
+                  className={sport === item ? "bg-highlight" : ""}
+                  aria-pressed={sport === item}
+                  onClick={() => setSport(item)}
+                  type="button"
+                >
                   {item}
                 </Button>
               ))}
@@ -46,13 +52,19 @@ function CreateSessionForm({ popup, onClose }: CreateSessionFormProps) {
 
             <div className="option-list">
               {(["Everyone", "Just me"] as const).map((item) => (
-                <Button key={item} onClick={() => setVisibility(item)} type="button">
+                <Button
+                  key={item}
+                  className={visibility === item ? "bg-highlight" : ""}
+                  aria-pressed={visibility === item}
+                  onClick={() => setVisibility(item)}
+                  type="button"
+                >
                   {item}
                 </Button>
               ))}
             </div>
 
-            <p>
+            <p className="text-sm">
               {visibility === "Everyone"
                 ? "Shown in Discover so others can join."
                 : "Only you can see this session."}

@@ -11,7 +11,7 @@ function TextAreaField({ label, className = "", ...textAreaProps }: TextAreaFiel
 
       <textarea
         className={`
-          field-input focus-ring p-3
+          field-input focus-ring resize-y p-3
           ${className}
         `}
         {...textAreaProps}
