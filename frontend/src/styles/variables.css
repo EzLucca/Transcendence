@@ -1,0 +1,16 @@
+:root {
+  --page-background: #efefea;
+  --content-background: #ffffff;
+  --text-color: #0a0a0a;
+  --border-color: #0a0a0a;
+  --highlight-color: #ffd400;
+  --error-color: #dc2626;
+
+  --main-font: "Archivo", Arial, sans-serif;
+  --label-font: "Space Mono", "Courier New", monospace;
+
+  --border-width: 2px;
+  --small-shadow: 3px 3px 0 var(--text-color);
+  --focus-outline: 2px solid var(--highlight-color);
+  --focus-offset: 2px;
+}

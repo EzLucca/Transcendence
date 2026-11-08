@@ -26,7 +26,7 @@ function Home() {
   };
 
   return (
-    <main className="main-content">
+    <main className="page-layout">
       <section id="home" className="page-section">
         <h1>Register User</h1>
         <UserForm onUserCreated={fetchUsers} />

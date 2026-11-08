@@ -1,6 +1,6 @@
 function Profile() {
   return (
-    <main className="main-content">
+    <main className="page-layout">
       <h1>Profile</h1>
       <p>Welcome to your best profile.</p>
     </main>

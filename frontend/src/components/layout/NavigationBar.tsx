@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import "../../App.css";
 import ButtonNav from "../ui/ButtonNav";
 import NavigationPopup from "./NavigationPopup";
 
