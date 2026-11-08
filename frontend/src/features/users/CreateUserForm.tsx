@@ -1,18 +1,18 @@
 import { useState } from "react";
-import { createUser } from "./users.api";
+import { createUser } from "./usersApi";
 
 // Interface describes the structure of the object
 // Here it useFormProps expects to receive a property called onUserCreated
 // onUserCreated is a function asynchronous
-interface UserFormProps {
+interface CreateUserFormProps {
   onUserCreated: () => Promise<void>;
 }
 
-// Definition of the function UserForm that will
+// Definition of the function CreateUserForm that will
 // take an object, extract the onUserCreated property
-// from it and use UserFormProps to specify the
+// from it and use CreateUserFormProps to specify the
 // object's type
-function UserForm({ onUserCreated }: UserFormProps) {
+function CreateUserForm({ onUserCreated }: CreateUserFormProps) {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -75,4 +75,4 @@ function UserForm({ onUserCreated }: UserFormProps) {
   );
 }
 
-export default UserForm;
+export default CreateUserForm;

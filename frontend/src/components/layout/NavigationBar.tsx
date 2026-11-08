@@ -71,18 +71,12 @@ function NavigationBar() {
       {popup && <NavigationPopup popup={popup} onClose={() => setPopup(null)} />}
       <nav
         aria-label="Main navigation"
-        className="
-        fixed inset-x-0 top-0 z-[9999]
-        flex flex-col items-start
-        w-full min-w-0 gap-2
-        bg-white px-2 py-3 sm:px-4
-        sm:flex-row sm:items-center sm:justify-center
-        "
+        className="fixed inset-x-0 top-0 z-[9999] flex w-full min-w-0 flex-col items-start gap-2 bg-white px-2 py-3 sm:flex-row sm:items-center sm:justify-center sm:px-4"
       >
         {/* Hamburger button: mobile only */}
         <button
           type="button"
-          className="self-start p-2 text-xl cursor-pointer sm:hidden"
+          className="cursor-pointer self-start p-2 text-xl sm:hidden"
           onClick={() => setOpen(!open)}
           aria-label={open ? "Close navigation" : "Open navigation"}
           aria-expanded={open}
@@ -107,11 +101,7 @@ function NavigationBar() {
 
         {/* Navigation items */}
         <div
-          className={`
-            ${open ? "flex" : "hidden"}
-            w-full flex-col items-start gap-2
-            sm:flex sm:w-auto sm:flex-row sm:items-center sm:justify-center
-            `}
+          className={`${open ? "flex" : "hidden"} w-full flex-col items-start gap-2 sm:flex sm:w-auto sm:flex-row sm:items-center sm:justify-center`}
         >
           {tabs.map((tab) => (
             <ButtonNav

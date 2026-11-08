@@ -6,7 +6,7 @@ import NavigationBar from "./components/layout/NavigationBar";
 function App() {
   return (
     <BrowserRouter>
-      <div className="app-shell">
+      <div>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/profile" element={<Profile />} />
