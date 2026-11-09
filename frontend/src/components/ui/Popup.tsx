@@ -9,13 +9,12 @@ type PopupProps = {
 
 function Popup({ title, onClose, children }: PopupProps) {
   return (
-    <div className="fixed inset-0 z-60 overflow-y-auto bg-main-text/50 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-60 overflow-y-auto bg-main-text/50 p-4">
       <section
         className="mx-auto w-full max-w-2xl  border-2 border-main-text bg-content-bg p-6"
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-6 flex items-start justify-between gap-4">
           <h2 className="popup-title">{title}</h2>
