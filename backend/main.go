@@ -10,6 +10,7 @@ import (
 
 func main() {
 	initDatabase()
+	defer db.Close()
 
 	// Create a Gin router with default middleware.
 	// gin.Default() includes logging and panic recovery.
@@ -26,6 +27,5 @@ func main() {
 
 	fmt.Println("Server running on :8080")
 
-	log.Fatal(router.Run(":8080"))
-	defer db.Close()
+	log.Println(router.Run(":8080"))
 }

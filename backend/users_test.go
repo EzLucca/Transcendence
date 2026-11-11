@@ -21,7 +21,7 @@ func TestCreateDuplicateUsers(t *testing.T) {
 	db = testDb
 	defer db.Close()
 
-	_, err = db.Exec(Create_queries[2])
+	_, err = db.Exec(create_queries[users])
 
 	if err != nil {
 		t.Fatal(err)

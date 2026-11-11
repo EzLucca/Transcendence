@@ -95,6 +95,23 @@ func createUser(ctx *gin.Context) {
 		return
 	}
 
+	// TODO: validate inputs more thoroughly. gin does some validation. verify this: https://gin-gonic.com/en/docs/binding/binding-and-validation/
+	{
+		user.Username = strings.TrimSpace(user.Username)
+		user.FirstName = strings.TrimSpace(user.FirstName)
+		user.LastName = strings.TrimSpace(user.LastName)
+		user.DOB = strings.TrimSpace(user.DOB)
+		if user.Username == "" {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Empty username"})
+			return
+		}
+
+		if user.FirstName == "" || user.LastName == "" || user.DOB == "" {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Missing required fields"})
+			return
+		}
+	}
+
 	// parse email
 	{
 		if user.Email == "" {
