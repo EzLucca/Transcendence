@@ -11,6 +11,17 @@ import (
 	_ "modernc.org/sqlite"
 )
 
+const (
+	sports int = iota
+	user_sports
+	users
+	friendship
+	availability
+	time_slot
+	sessions
+	session_participants
+)
+
 // NOTE(hieu): sqlite has _affinity_ instead of types https://sqlite.org/datatype3.html
 var create_queries = []string{
 	`CREATE TABLE IF NOT EXISTS "sports" (
@@ -206,7 +217,6 @@ func initDatabase() {
 			log.Fatal("Failed to open database:", err)
 		}
 	}
-	defer db.Close()
 
 	log.Println("Database initialized")
 }

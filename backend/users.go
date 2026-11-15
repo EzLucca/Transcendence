@@ -16,20 +16,23 @@ import (
 // Capitalized fields are exported (accessible from other packages).
 // JSON tags define the field names when converted to JSON.
 type User struct {
-	ID       int    `json:"id"`
-	Username string `json:"username" binding:"required"`
-	Email    string `json:"email" binding:"required"`
+	ID        int    `json:"id"`
+	Username  string `json:"username"   binding:"required"`
+	Email     string `json:"email"      binding:"required"`
+	FirstName string `json:"firstname"  binding:"required"`
+	LastName  string `json:"lastname"   binding:"required"`
+	DOB       string `json:"dob"        binding:"required"`
 }
 
 // HTTP handler for GET /api/users.
 // response: Used to construct the HTTP response.
 // request: Pointer containing information about the incoming request.
-func getUsers(c *gin.Context) {
+func getUsers(ctx *gin.Context) {
 	rows, err := db.Query(
 		"SELECT id, username, email FROM users",
 	)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
+		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to get users",
 		})
 		return
@@ -48,7 +51,7 @@ func getUsers(c *gin.Context) {
 			&user.Email,
 		)
 		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{
+			ctx.JSON(http.StatusInternalServerError, gin.H{
 				"error": "Failed to read user",
 			})
 			return
@@ -60,49 +63,72 @@ func getUsers(c *gin.Context) {
 	err = rows.Err()
 
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
+		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to read user",
 		})
 		return
 	}
 
 	if len(users) == 0 {
-		c.JSON(http.StatusNotFound, gin.H{"message": "No users found"})
+		ctx.JSON(http.StatusNotFound, gin.H{"message": "No users found"})
 		return
 	}
 
-	c.JSON(http.StatusOK, users)
+	ctx.JSON(http.StatusOK, users)
 }
 
-// Handles POST /api/users and inserts a new user into the database.
-func createUser(c *gin.Context) {
+/* NOTE(hieu): Handles POST /api/users and inserts a new user into the database. send response with the created user
+Examples
+```
+curl -X POST localhost:8080/api/users -H 'Content-Type: application/json' -d '{"username": "hieu ", "email": "hie@er.com", "firstname": "hieu", "lastname": "plahm", "dob": "01/10/1991"}'
+```
+*/
+
+func createUser(ctx *gin.Context) {
 	var user User
 
 	// Read JSON request body into user.
-	if err := c.ShouldBindJSON(&user); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
+	if err := ctx.ShouldBindJSON(&user); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{
 			"error": "Invalid request body",
 		})
 		return
 	}
 
+	// TODO: validate inputs more thoroughly. gin does some validation. verify this: https://gin-gonic.com/en/docs/binding/binding-and-validation/
+	{
+		user.Username = strings.TrimSpace(user.Username)
+		user.FirstName = strings.TrimSpace(user.FirstName)
+		user.LastName = strings.TrimSpace(user.LastName)
+		user.DOB = strings.TrimSpace(user.DOB)
+		if user.Username == "" {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Empty username"})
+			return
+		}
+
+		if user.FirstName == "" || user.LastName == "" || user.DOB == "" {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Missing required fields"})
+			return
+		}
+	}
+
 	// parse email
 	{
 		if user.Email == "" {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Empty email"})
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Empty email"})
 			return
 		}
 
 		_, err := mail.ParseAddress(user.Email)
 		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid email"})
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid email"})
 			return
 		}
 
 		// check white space
 		for _, char := range user.Email {
 			if unicode.IsSpace(char) {
-				c.JSON(http.StatusBadRequest, gin.H{"error": "Email contains white spaces"})
+				ctx.JSON(http.StatusBadRequest, gin.H{"error": "Email contains white spaces"})
 				return
 			}
 		}
@@ -112,7 +138,7 @@ func createUser(c *gin.Context) {
 
 		// expecting x@y.z format
 		if at_loc < 0 || dot_loc < 0 || dot_loc == len(user.Email)-1 {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Unexpected email format"})
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Unexpected email format"})
 			return
 		}
 
@@ -121,16 +147,19 @@ func createUser(c *gin.Context) {
 			dot_loc := strings.IndexByte(domain, '.')
 
 			if dot_loc < 0 {
-				c.JSON(http.StatusBadRequest, gin.H{"error": "Unexpected email format"})
+				ctx.JSON(http.StatusBadRequest, gin.H{"error": "Unexpected email format"})
 				return
 			}
 		}
 	}
 
-	_, err := db.Exec(
-		"INSERT INTO users (username, email) VALUES (?, ?)",
+	result, err := db.Exec(
+		"INSERT INTO users (username, email, first_name, last_name, dob) VALUES (?, ?, ?, ?, ?)",
 		user.Username,
 		user.Email,
+		user.FirstName,
+		user.LastName,
+		user.DOB,
 	)
 
 	if err != nil {
@@ -139,23 +168,35 @@ func createUser(c *gin.Context) {
 		if errors.As(err, &sqliteErr) {
 			var errText string = sqliteErr.Error()
 			if strings.Contains(errText, "users.username (2067)") {
-				c.JSON(http.StatusConflict, gin.H{"error": "Username already exists"})
+				ctx.JSON(http.StatusConflict, gin.H{"error": "Username already exists"})
 			} else if strings.Contains(errText, "users.email (2067)") {
-				c.JSON(http.StatusConflict, gin.H{"error": "Email already exists"})
+				ctx.JSON(http.StatusConflict, gin.H{"error": "Email already exists"})
 			} else {
-				c.JSON(http.StatusInternalServerError, gin.H{"error": "sqlite error"})
+				log.Printf("err: %v", err)
+				ctx.JSON(http.StatusInternalServerError, gin.H{"error": "sqlite error"})
 			}
 			return
 		}
 		// failed for reason other than sqlite error
 		log.Printf("err: %v", err)
-		c.JSON(http.StatusInternalServerError, gin.H{
+		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to create user",
 		})
 		return
 	}
 
-	c.JSON(http.StatusCreated, gin.H{
-		"message": "User created",
+	id, err := result.LastInsertId()
+	if err != nil {
+		log.Printf("err: %v", err)
+		id = -1
+	}
+
+	ctx.JSON(http.StatusCreated, gin.H{
+		"id":        id,
+		"username":  user.Username,
+		"email":     user.Email,
+		"firstname": user.FirstName,
+		"lastname":  user.LastName,
+		"dob":       user.DOB,
 	})
 }

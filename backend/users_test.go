@@ -21,20 +21,19 @@ func TestCreateDuplicateUsers(t *testing.T) {
 	db = testDb
 	defer db.Close()
 
-	_, err = db.Exec(`
-			CREATE TABLE IF NOT EXISTS users (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
-			username TEXT NOT NULL UNIQUE,
-			email TEXT NOT NULL UNIQUE
-		);`)
+	_, err = db.Exec(create_queries[users])
 
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	_, err = db.Exec("INSERT INTO users (username, email) VALUES (?, ?)",
-		"test1",
-		"test1@mail.com",
+	_, err = db.Exec(
+		"INSERT INTO users (username, email, first_name, last_name, dob) VALUES (?, ?, ?, ?, ?)",
+		"test",
+		"test@slekrj.com",
+		"testname",
+		"testlastname",
+		"testdob",
 	)
 
 	if err != nil {
@@ -49,7 +48,7 @@ func TestCreateDuplicateUsers(t *testing.T) {
 		http.MethodPost,
 		"/api/users",
 		strings.NewReader(
-			`{"username":"test1","email":"different@mail.com"}`,
+			`{"username": "test", "email": "hie@er.com", "firstname": "hieu", "lastname": "plahm", "dob": "01/10/1991"}`,
 		),
 	)
 	request.Header.Set("Content-Type", "application/json") //because createUser() expects JSON
@@ -74,7 +73,9 @@ func TestCreateDuplicateUsers(t *testing.T) {
 	request = httptest.NewRequest(
 		http.MethodPost,
 		"/api/users",
-		strings.NewReader(`{"username":"different","email":"test1@mail.com"}`),
+		strings.NewReader(
+			`{"username": "test", "email": "test@slekrj.com", "firstname": "hieu", "lastname": "plahm", "dob": "01/10/1991"}`,
+		),
 	)
 	request.Header.Set("Content-Type", "application/json")
 
