@@ -1,18 +1,20 @@
 import { useState } from "react";
-import { createUser } from "./api/Users";
+import { createUser } from "./usersApi";
+import InputField from "../../components/ui/InputField";
+import Button from "../../components/ui/Button";
 
 // Interface describes the structure of the object
 // Here it useFormProps expects to receive a property called onUserCreated
 // onUserCreated is a function asynchronous
-interface UserFormProps {
+interface CreateUserFormProps {
   onUserCreated: () => Promise<void>;
 }
 
-// Definition of the function UserForm that will
+// Definition of the function CreateUserForm that will
 // take an object, extract the onUserCreated property
-// from it and use UserFormProps to specify the
+// from it and use CreateUserFormProps to specify the
 // object's type
-function UserForm({ onUserCreated }: UserFormProps) {
+function CreateUserForm({ onUserCreated }: CreateUserFormProps) {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -49,8 +51,9 @@ function UserForm({ onUserCreated }: UserFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input
+    <form className="grid max-w-md gap-4" onSubmit={handleSubmit}>
+      <InputField
+        label="Username"
         type="text"
         placeholder="Username"
         value={username}
@@ -58,7 +61,8 @@ function UserForm({ onUserCreated }: UserFormProps) {
         required
       />
 
-      <input
+      <InputField
+        label="Email"
         type="email"
         placeholder="Email"
         value={email}
@@ -66,13 +70,13 @@ function UserForm({ onUserCreated }: UserFormProps) {
         required
       />
 
-      <button type="submit" disabled={loading}>
+      <Button className="justify-self-start" type="submit" disabled={loading}>
         {loading ? "Registering..." : "Register"}
-      </button>
+      </Button>
 
-      {error && <p>{error}</p>}
+      {error && <p className="text-error">{error}</p>}
     </form>
   );
 }
 
-export default UserForm;
+export default CreateUserForm;

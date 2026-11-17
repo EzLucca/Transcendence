@@ -1,17 +1,14 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import "@fontsource-variable/archivo";
+import "@fontsource/archivo-black";
+import "@fontsource/space-mono/400.css";
+import "@fontsource/space-mono/700.css";
 import "./index.css";
-import Profile from "./Profile";
 import App from "./App";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<App />} />
-        <Route path="/profile" element={<Profile />} />
-      </Routes>
-    </BrowserRouter>
+    <App />
   </StrictMode>
 );
