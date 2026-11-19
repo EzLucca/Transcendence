@@ -17,6 +17,9 @@ interface CreateUserFormProps {
 function CreateUserForm({ onUserCreated }: CreateUserFormProps) {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [dob, setDob] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -31,11 +34,14 @@ function CreateUserForm({ onUserCreated }: CreateUserFormProps) {
     try {
       // async function to make api call to create save user on database
       // otherwise will throw error
-      await createUser(username, email);
+      await createUser(username, email, firstName, lastName, dob);
 
       // Reset to empty
       setUsername("");
       setEmail("");
+      setFirstName("");
+      setLastName("");
+      setDob("");
 
       // fetchUsers is invoked here updating the list
       // because on the interface onUserCreated is Promise(void)
@@ -67,6 +73,33 @@ function CreateUserForm({ onUserCreated }: CreateUserFormProps) {
         placeholder="Email"
         value={email}
         onChange={(event) => setEmail(event.target.value)}
+        required
+      />
+
+      <InputField
+        label="First Name"
+        type="text"
+        placeholder="First Name"
+        value={firstName}
+        onChange={(event) => setFirstName(event.target.value)}
+        required
+      />
+
+      <InputField
+        label="Last Name"
+        type="text"
+        placeholder="Last Name"
+        value={lastName}
+        onChange={(event) => setLastName(event.target.value)}
+        required
+      />
+
+      <InputField
+        label="Date of Birth"
+        type="date"
+        placeholder="Date of Birth"
+        value={dob}
+        onChange={(event) => setDob(event.target.value)}
         required
       />
 
