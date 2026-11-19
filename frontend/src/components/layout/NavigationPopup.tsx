@@ -1,5 +1,6 @@
 import CreateSessionForm from "../../features/sessions/CreateSessionForm";
 import Popup from "../ui/Popup";
+import AuthPopup from "../../features/users/AuthPopup";
 
 type PopupType = "Create" | "Messages" | "Login";
 
@@ -14,11 +15,7 @@ function NavigationPopup({ popup, onClose }: NavigationPopupProps) {
   }
 
   if (popup === "Login") {
-    return (
-      <Popup title="Log in" onClose={onClose}>
-        <p>Login form goes here.</p>
-      </Popup>
-    );
+    return <AuthPopup onClose={onClose} />;
   }
 
   return (
