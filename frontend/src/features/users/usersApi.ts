@@ -12,7 +12,13 @@ export async function getUsers(): Promise<User[]> {
 }
 
 // async function that will save the user on the database
-export async function createUser(username: string, email: string, firstname: string, lastname: string, dob: string): Promise<void> {
+export async function createUser(
+  username: string,
+  email: string,
+  firstname: string,
+  lastname: string,
+  dob: string
+): Promise<void> {
   const response = await fetch("/api/users", {
     method: "POST",
     headers: {
