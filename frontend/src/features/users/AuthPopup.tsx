@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Button from "../../components/ui/Button";
 import Popup from "../../components/ui/Popup";
+import LoginForm from "./LoginForm";
 
 type AuthPopupProps = {
   onClose: () => void;
@@ -28,8 +29,7 @@ function AuthPopup({ onClose }: AuthPopupProps) {
           Sign up
         </Button>
       </div>
-
-      {view === "login" ? <p>Login form goes here.</p> : <p>Registration form goes here.</p>}
+      {view === "login" ? <LoginForm /> : <p>Registration form goes here.</p>}{" "}
     </Popup>
   );
 }
