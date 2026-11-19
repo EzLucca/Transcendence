@@ -3,10 +3,6 @@ import { createUser } from "./usersApi";
 import InputField from "../../components/ui/InputField";
 import Button from "../../components/ui/Button";
 
-// Definition of the function CreateUserForm that will
-// take an object, extract the onUserCreated property
-// from it and use CreateUserFormProps to specify the
-// object's type
 function CreateUserForm() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
