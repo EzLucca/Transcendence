@@ -14,7 +14,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/profile" element={<Profile />} />
         </Routes>
-				<Footer />
+        <Footer />
       </div>
     </BrowserRouter>
   );
