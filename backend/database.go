@@ -46,6 +46,7 @@ var create_queries = []string{
 	"last_name" text,
 	"dob" text,
 	"email" text not null unique,
+	"password_hash" text not null,
 	"created_at" numeric
 	);
 	`,
@@ -97,13 +98,13 @@ var create_queries = []string{
 
 // NOTE(hieu): i asked the clanker to generate these test data 😆
 var insert_queries = []string{
-	// users
-	`INSERT INTO users (id, username, first_name, last_name, dob, email, created_at) VALUES
-	(1, 'jsmith',  'John',  'Smith',   '1992-03-14', 'john.smith@example.com',  '2026-01-05 09:00:00'),
-	(2, 'ajones',  'Alice', 'Jones',   '1995-07-22', 'alice.jones@example.com', '2026-01-06 10:30:00'),
-	(3, 'bwilson', 'Bob',   'Wilson',  '1988-11-02', 'bob.wilson@example.com',  '2026-01-08 14:15:00'),
-	(4, 'cmartin', 'Carla', 'Martin',  '1999-01-30', 'carla.martin@example.com','2026-01-10 08:45:00'),
-	(5, 'dlee',    'David', 'Lee',     '1990-09-09', 'david.lee@example.com',   '2026-01-12 18:20:00');`,
+	// Development accounts all use password: DevPassword123!
+	`INSERT INTO users (id, username, first_name, last_name, dob, email, password_hash, created_at) VALUES
+	(1, 'jsmith',  'John',  'Smith',   '1992-03-14', 'john.smith@example.com',  '$2a$10$V.1.4uP1Ayl26yRItMWn2.QFMvsRCGPB7Lk0R0IjNojhebLFuUY0a', '2026-01-05 09:00:00'),
+	(2, 'ajones',  'Alice', 'Jones',   '1995-07-22', 'alice.jones@example.com', '$2a$10$V.1.4uP1Ayl26yRItMWn2.QFMvsRCGPB7Lk0R0IjNojhebLFuUY0a', '2026-01-06 10:30:00'),
+	(3, 'bwilson', 'Bob',   'Wilson',  '1988-11-02', 'bob.wilson@example.com',  '$2a$10$V.1.4uP1Ayl26yRItMWn2.QFMvsRCGPB7Lk0R0IjNojhebLFuUY0a', '2026-01-08 14:15:00'),
+	(4, 'cmartin', 'Carla', 'Martin',  '1999-01-30', 'carla.martin@example.com','$2a$10$V.1.4uP1Ayl26yRItMWn2.QFMvsRCGPB7Lk0R0IjNojhebLFuUY0a', '2026-01-10 08:45:00'),
+	(5, 'dlee',    'David', 'Lee',     '1990-09-09', 'david.lee@example.com',   '$2a$10$V.1.4uP1Ayl26yRItMWn2.QFMvsRCGPB7Lk0R0IjNojhebLFuUY0a', '2026-01-12 18:20:00');`,
 
 	// sports
 	`INSERT INTO sports (id, name, created_at) VALUES
