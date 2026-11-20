@@ -6,6 +6,7 @@ function Footer()
 {
 	const [privacyPopup, setPrivacyPopup] = useState<bool>(false);
 	const [termService, setTermService] = useState<bool>(false);
+	const [lang, setLang] = useState<string>("en")
 
 	return (
 		<footer
@@ -142,7 +143,22 @@ function Footer()
 					</div>
 				</div>
 
-				<div> Language </div>
+				<div className="flex flex-col gap-3 md:w-48">
+					<label htmlFor="language" className="text-xs uppercase opacity-70">
+						Language
+					</label>
+					<select
+						id="language"
+						value={lang}
+						onChange={(e) => setLang(e.target.value)}
+						className="border-2 border-main-text bg-content-bg px-3 py-2 text-button font-mono"
+					>
+						<option value="en">🌐 EN</option>
+						<option value="fi">🌐 FI</option>
+						<option value="sv">🌐 VI</option>
+					</select>
+				</div>
+
 			</div>
 			<hr className="w-full border-main-text border-dashed"/>
 
