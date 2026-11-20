@@ -10,7 +10,7 @@ function Footer() {
   return (
     <footer
       aria-label="Footer"
-      className="fixed bottom-0 z-50 border-t-2 border-main-text bg-content-bg px-4 py-3 lg:px-10 left-0 right-0"
+      className="z-50 border-t-2 border-main-text bg-content-bg px-4 py-3 lg:px-10 left-0 right-0"
     >
       <div className="flex gap-12">
         <span>
