@@ -11,6 +11,7 @@ function CreateUserForm() {
   const [dob, setDob] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [password, setPassword] = useState("");
 
   // handleSubmit runs when the user submit a form
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -23,7 +24,7 @@ function CreateUserForm() {
     try {
       // async function to make api call to create save user on database
       // otherwise will throw error
-      await createUser(username, email, firstName, lastName, dob);
+      await createUser(username, email, firstName, lastName, dob, password);
 
       // Reset to empty
       setUsername("");
@@ -31,6 +32,7 @@ function CreateUserForm() {
       setFirstName("");
       setLastName("");
       setDob("");
+      setPassword("");
     } catch (e) {
       console.error(e);
       setError(String(e));
@@ -56,6 +58,16 @@ function CreateUserForm() {
         placeholder="Email"
         value={email}
         onChange={(event) => setEmail(event.target.value)}
+        required
+      />
+
+      <InputField
+        label="Password"
+        type="password"
+        placeholder="Password"
+        autoComplete="new-password"
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
         required
       />
 

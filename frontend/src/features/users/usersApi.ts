@@ -17,7 +17,8 @@ export async function createUser(
   email: string,
   firstname: string,
   lastname: string,
-  dob: string
+  dob: string,
+  password: string
 ): Promise<void> {
   const response = await fetch("/api/users", {
     method: "POST",
@@ -29,7 +30,8 @@ export async function createUser(
       email,
       firstname,
       lastname,
-      dob
+      dob,
+      password
     })
   });
 
