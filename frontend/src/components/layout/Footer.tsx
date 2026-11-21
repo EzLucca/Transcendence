@@ -20,7 +20,7 @@ function Footer() {
         </span>
 
         <div>
-          <span>Legal</span>
+          <div className="flex flex-col gap-3 md:w-48 label-text">Legal</div>
           <div>
             <Button onClick={() => setPrivacyPopup(true)}>Privacy Policy</Button>
             {privacyPopup && (
@@ -138,7 +138,9 @@ function Footer() {
         </div>
 
         <div className="flex flex-col gap-3 md:w-48">
-          <label>Language</label>
+          <label htmlFor="language" className="label-text">
+            Language
+          </label>
           <select
             id="language"
             value={lang}
@@ -147,7 +149,6 @@ function Footer() {
           >
             <option value="en">🌐 EN</option>
             <option value="fi">🌐 FI</option>
-            <option value="sv">🌐 VI</option>
           </select>
         </div>
       </div>
