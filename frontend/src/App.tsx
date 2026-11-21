@@ -2,17 +2,21 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Home from "./pages/Home";
 import Profile from "./pages/Profile";
 import NavigationBar from "./components/layout/NavigationBar";
+import Footer from "./components/layout/Footer";
 
 function App() {
   return (
     <BrowserRouter>
-      <div className="body-text min-h-screen bg-page-bg">
+      <div className="body-text flex flex-col min-h-screen bg-page-bg">
         <NavigationBar />
 
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/profile" element={<Profile />} />
-        </Routes>
+        <main className="flex-1">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/profile" element={<Profile />} />
+          </Routes>
+        </main>
+        <Footer />
       </div>
     </BrowserRouter>
   );
