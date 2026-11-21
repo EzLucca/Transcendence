@@ -3,18 +3,7 @@ import { createUser } from "./usersApi";
 import InputField from "../../components/ui/InputField";
 import Button from "../../components/ui/Button";
 
-// Interface describes the structure of the object
-// Here it useFormProps expects to receive a property called onUserCreated
-// onUserCreated is a function asynchronous
-interface CreateUserFormProps {
-  onUserCreated: () => Promise<void>;
-}
-
-// Definition of the function CreateUserForm that will
-// take an object, extract the onUserCreated property
-// from it and use CreateUserFormProps to specify the
-// object's type
-function CreateUserForm({ onUserCreated }: CreateUserFormProps) {
+function CreateUserForm() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -42,12 +31,6 @@ function CreateUserForm({ onUserCreated }: CreateUserFormProps) {
       setFirstName("");
       setLastName("");
       setDob("");
-
-      // fetchUsers is invoked here updating the list
-      // because on the interface onUserCreated is Promise(void)
-      // it need the await to let the handleSubmit refresh before
-      // leaving the try catch.
-      await onUserCreated();
     } catch (e) {
       console.error(e);
       setError(String(e));

@@ -5,11 +5,11 @@ import NavigationPopup from "./NavigationPopup";
 import menuIcon from "../../assets/icons/menuIcon.svg";
 import closeIcon from "../../assets/icons/closeIcon.svg";
 
-type Tab = "Home" | "Discover" | "Create" | "Messages" | "Profile";
+type Tab = "Home" | "Discover" | "Create" | "Messages" | "Profile" | "Login";
 
 function NavigationBar() {
   const [activeTab, setActiveTab] = useState<Tab>("Home");
-  const [popup, setPopup] = useState<"Create" | "Messages" | null>(null);
+  const [popup, setPopup] = useState<"Create" | "Messages" | "Login" | null>(null);
   const [open, setOpen] = useState(false);
 
   const navigate = useNavigate();
@@ -34,7 +34,7 @@ function NavigationBar() {
       return;
     }
 
-    if (tab === "Create" || tab === "Messages") {
+    if (tab === "Create" || tab === "Messages" || tab === "Login") {
       setActiveTab(tab);
       setPopup(tab);
       return;
@@ -45,7 +45,7 @@ function NavigationBar() {
     navigate("/profile");
   };
 
-  const tabs = ["Home", "Discover", "Create", "Messages", "Profile"] as const;
+  const tabs = ["Home", "Discover", "Create", "Messages", "Profile", "Login"] as const;
 
   return (
     <>
@@ -77,7 +77,9 @@ function NavigationBar() {
               className={`w-full md:w-auto ${activeTab === tab ? "bg-highlight" : ""}`}
               onClick={() => handleTabClick(tab)}
               aria-current={
-                activeTab === tab && tab !== "Create" && tab !== "Messages" ? "page" : undefined
+                activeTab === tab && tab !== "Create" && tab !== "Messages" && tab !== "Login"
+                  ? "page"
+                  : undefined
               }
               aria-label={tab}
             >
