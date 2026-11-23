@@ -94,6 +94,17 @@ var create_queries = []string{
 	FOREIGN key(participant_id) REFERENCES users(id)
 	);
 	`,
+	// auth_sessions keeps track of logged in users.
+	// token_hash is a hash of the random token the backend creates after a successful
+	// login and sends to the browser in a cookie.
+	// The browser sends the token back
+	// with later requests so the backend can check which user is logged in.
+	`CREATE TABLE IF NOT EXISTS "auth_sessions" (
+		"token_hash" text PRIMARY KEY NOT NULL,
+		"user_id" integer NOT NULL,
+		"expires_at" integer NOT NULL,
+		FOREIGN KEY(user_id) REFERENCES users(id)
+	);`,
 }
 
 // NOTE(hieu): i asked the clanker to generate these test data 😆
