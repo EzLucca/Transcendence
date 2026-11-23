@@ -61,6 +61,7 @@ func setupLoginTest(t *testing.T) *gin.Engine {
 
 	router := gin.New()
 	router.POST("/api/auth/login", login)
+	router.GET("/api/auth/me", requireAuth, getCurrentUser)
 	return router
 }
 
@@ -284,6 +285,112 @@ func TestLoginRejectsInvalidRequests(t *testing.T) {
 
 			if count != 0 {
 				t.Errorf("expected no login sessions, got %d", count)
+			}
+		})
+	}
+}
+
+func TestGetCurrentUser(t *testing.T) {
+	tests := []struct {
+		name          string
+		token         string
+		createSession bool
+		lifetime      time.Duration
+		expectedCode  int
+	}{
+		{
+			name:         "missing cookie",
+			expectedCode: http.StatusUnauthorized,
+		},
+		{
+			name:         "invalid token",
+			token:        "unknown-token",
+			expectedCode: http.StatusUnauthorized,
+		},
+		{
+			name:          "expired login",
+			token:         "expired-token",
+			createSession: true,
+			lifetime:      -time.Hour,
+			expectedCode:  http.StatusUnauthorized,
+		},
+		{
+			name:          "valid login",
+			token:         "valid-token",
+			createSession: true,
+			lifetime:      time.Hour,
+			expectedCode:  http.StatusOK,
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			router := setupLoginTest(t)
+
+			// Save a login when the case needs one.
+			if test.createSession {
+				hash := sha256.Sum256([]byte(test.token))
+				hashText := hex.EncodeToString(hash[:])
+
+				_, err := db.Exec(
+					"INSERT INTO auth_sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)",
+					hashText,
+					1,
+					time.Now().Add(test.lifetime).Unix(),
+				)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			request := httptest.NewRequest(
+				http.MethodGet,
+				"/api/auth/me",
+				nil,
+			)
+
+			// Send the cookie as a browser would.
+			if test.token != "" {
+				request.AddCookie(&http.Cookie{
+					Name:  "auth_token",
+					Value: test.token,
+				})
+			}
+
+			response := httptest.NewRecorder()
+			router.ServeHTTP(response, request)
+
+			if response.Code != test.expectedCode {
+				t.Fatalf("expected %d, got %d: %s",
+					test.expectedCode,
+					response.Code,
+					response.Body.String())
+			}
+
+			if test.expectedCode == http.StatusUnauthorized {
+				var body struct {
+					Error string `json:"error"`
+				}
+				if err := json.Unmarshal(response.Body.Bytes(), &body); err != nil {
+					t.Fatal(err)
+				}
+
+				if body.Error != "Please log in" {
+					t.Errorf("unexpected error: %q", body.Error)
+				}
+				return
+			}
+
+			// A valid login must return the correct account.
+			var user User
+			if err := json.Unmarshal(response.Body.Bytes(), &user); err != nil {
+				t.Fatal(err)
+			}
+
+			if user.ID != 1 ||
+				user.Username != "alice" ||
+				user.Email != "alice@example.com" {
+				t.Errorf("unexpected user details: %+v", user)
 			}
 		})
 	}

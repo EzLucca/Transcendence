@@ -129,3 +129,84 @@ func login(ctx *gin.Context) {
 		"email":    user.Email,
 	})
 }
+
+// requireAuth checks the login cookie before allowing access to a protected route.
+// It hashes the token and looks for a matching, unexpired login in auth_sessions.
+// If valid, it passes the user ID to the next handler. Otherwise, it rejects the request.
+func requireAuth(ctx *gin.Context) {
+	// --- Read the login cookie ---
+
+	token, err := ctx.Cookie("auth_token")
+	if err != nil || token == "" {
+		ctx.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
+			"error": "Please log in",
+		})
+		return
+	}
+
+	// --- Find a valid login ---
+
+	// Hash the cookie's token to match the value saved during login.
+	tokenHash := sha256.Sum256([]byte(token))
+	tokenHashText := hex.EncodeToString(tokenHash[:])
+
+	var userID int
+	err = db.QueryRow(
+		"SELECT user_id FROM auth_sessions WHERE token_hash = ? AND expires_at > ?",
+		tokenHashText,
+		time.Now().Unix(),
+	).Scan(&userID)
+
+	// Reject tokens that don't exist or have expired.
+	if errors.Is(err, sql.ErrNoRows) {
+		ctx.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
+			"error": "Please log in",
+		})
+		return
+	}
+
+	if err != nil {
+		ctx.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{
+			"error": "Failed to check login",
+		})
+		return
+	}
+
+	// --- Continue as the logged-in user ---
+
+	// Make the user ID available to the next handler.
+	ctx.Set("user_id", userID)
+	ctx.Next()
+}
+
+// getCurrentUser returns the account details for the user identified by requireAuth.
+func getCurrentUser(ctx *gin.Context) {
+	userID := ctx.GetInt("user_id")
+
+	var user User
+	err := db.QueryRow(
+		"SELECT id, username, email FROM users WHERE id = ?",
+		userID,
+	).Scan(&user.ID, &user.Username, &user.Email)
+
+	// The account may have been deleted since the login was created.
+	if errors.Is(err, sql.ErrNoRows) {
+		ctx.JSON(http.StatusUnauthorized, gin.H{
+			"error": "Please log in",
+		})
+		return
+	}
+
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Failed to get current user",
+		})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"id":       user.ID,
+		"username": user.Username,
+		"email":    user.Email,
+	})
+}
