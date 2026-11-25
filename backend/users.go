@@ -232,18 +232,22 @@ func getUser(ctx *gin.Context) {
 
 func deleteUser(ctx *gin.Context) {
 	id, err := strconv.Atoi(ctx.Param("id"))
+	// validate the requested id
 	if err != nil || id <= 0 {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
 		return
 	}
 
+	// Execute the delete of the requested id
 	result, err := db.Exec("DELETE FROM users WHERE id = ?", id)
+
 	if err != nil {
 		log.Printf("err: %v", err)
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to delete user"})
 		return
 	}
 
+	// RowsAffected returns how many rows were deleted. If 0 was deleted means that no user found
 	rows, err := result.RowsAffected()
 	if err != nil {
 		log.Printf("err: %v", err)
