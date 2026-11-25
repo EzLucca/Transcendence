@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   frontend:
-    name: Frontend lint and build
+    name: Frontend lint, test and build
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -47,6 +47,9 @@ jobs:
 
       - name: Check frontend formatting
         run: pnpm format:check
+
+      - name: Run frontend tests
+        run: pnpm vitest run
 
       - name: Build the frontend
         run: pnpm build
