@@ -25,6 +25,7 @@ func main() {
 	router.GET("/api/users", getUsers)
 	router.GET("/api/users/:id", getUser)
 	router.GET("/api/user_sport/:id", getUserSport)
+	router.GET("/api/user_availability/:id", getUserAvailability)
 	router.POST("/api/users", createUser)
 
 	fmt.Println("Server running on :8080")

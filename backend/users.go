@@ -26,6 +26,14 @@ type User struct {
 	DOB       string `json:"dob"        binding:"required"`
 }
 
+type User_Availability struct {
+	ID int `json:"user_id"`
+	Username string `json: "user_name" binding:"required"`
+	DayOfTheWeek string `json: "day_of_the_week" binding:"required"`
+	StartTime string `json: "start_time" binding:"required"`
+	EndTime string `json: "end_time" binding:"required"`
+}
+
 type User_Sport struct {
 	ID int `json:"user_id"`
 	Username string `json: "user_name" binding:"required"`
@@ -236,6 +244,48 @@ func getUser(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, user)
 }
 
+func getUserAvailability(ctx *gin.Context) {
+	id, err := strconv.Atoi(ctx.Param("id"))
+	if err != nil || id <= 0 {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
+		return
+	}
+
+	user_availability := []User_Availability{}
+	rows, err := db.Query(
+		"select * FROM user_availability_view WHERE user_id = ?",
+		id,
+	)
+	defer rows.Close()
+
+	for rows.Next() {
+		var row User_Availability
+		err := rows.Scan(&row.ID, &row.Username, &row.DayOfTheWeek, &row.StartTime, &row.EndTime)
+
+		if err != nil {
+			ctx.JSON(http.StatusInternalServerError, gin.H{
+				"error": "Failed to read row",
+			})
+		}
+		user_availability = append(user_availability, row)
+	}
+
+	err = rows.Err()
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Failed to read user_availability",
+		})
+		return
+	}
+
+	if len(user_availability) == 0 {
+		ctx.JSON(http.StatusNotFound, gin.H{"message": "No result found"})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, user_availability)
+}
+
 func getUserSport(ctx *gin.Context) {
 	id, err := strconv.Atoi(ctx.Param("id"))
 	if err != nil || id <= 0 {
@@ -264,7 +314,7 @@ func getUserSport(ctx *gin.Context) {
 	err = rows.Err()
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Failed to read user_sport",
+			"error": "Failed to read user_availability",
 		})
 		return
 	}

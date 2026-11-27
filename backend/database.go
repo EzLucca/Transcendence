@@ -96,11 +96,16 @@ var create_queries = []string{
 }
 
 var views = []string{
-	`create view user_sport_view as
+	`create view if not exists user_sport_view as
 	select users.id as user_id, users.username as user_name, sports.name as sport_name
 	from users join user_sports on users.id = user_sports.user_id
 	join sports on user_sports.sport_id = sports.id;
 	`,
+	`create view if not exists user_availability_view as
+	select u.id user_id, u.username, a.day_of_the_week, ts.start_time, ts.end_time from availability a
+	join time_slot ts on a.time_slot_id = ts.id
+	join users u on u.id = a.user_id
+	;`,
 }
 
 // NOTE(hieu): i asked the clanker to generate these test data 😆
