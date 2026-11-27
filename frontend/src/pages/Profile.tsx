@@ -3,7 +3,7 @@ import {useEffect, useState} from "react"
 
 // TODO(hieu): placeholder function
 function get_login_user() {
-	return 2;
+	return 3;
 }
 
 async function getSports(id: number): Sport[] {
@@ -15,17 +15,28 @@ async function getSports(id: number): Sport[] {
 	return result
 }
 
+async function getAvailability(id: number): Availability[] {
+	const response = await fetch(`/api/user_availability/${id}`); 
+	if (!response.ok) {
+		throw new Error("Failed to fetch availability")
+	}
+	const result = await response.json();
+	return result
+}
+
 function Profile() {
 	const [user, setUser] = useState<User | null>(null)
 	const [sports, setSports] = useState<Sports[] | null>(null)
+	const [availability, setAvailability] = useState<Availability[] | null>(null)
 	const user_id = get_login_user();
 
 	useEffect(() => {
 			getUser(user_id).then((data) => setUser(data))
 			getSports(user_id).then((data) => setSports(data))
+			getAvailability(user_id).then((data) => setAvailability(data))
 		}, [])
 
-	if (!user || !sports) return <p>Loading..</p>;
+	if (!user || !sports || !availability) return <p>Loading..</p>;
 
   return (
     <main className="page-layout">
@@ -42,6 +53,16 @@ function Profile() {
 					{sport.SportName}
 				</li>
 			))} </div>
+			<br/>
+			<div>
+				My availibility: {
+					availability.map((a) => (
+					<li key={`${a.id} - ${a.DayOfTheWeek}`}>
+							{a.DayOfTheWeek}: {a.StartTime} - {a.EndTime}
+					</li>
+					))
+				}
+			</div>
     </main>
   );
 }

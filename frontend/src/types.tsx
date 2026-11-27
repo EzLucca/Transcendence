@@ -24,7 +24,15 @@ export type Conversation = {
   messages: ChatMessage[];
 };
 
-interface Sport {
+export interface Availability {
+	ID: int;
+	Username: string;
+	DayOfTheWeek: string;
+	StartTime: string;
+	EndTime: string;
+}
+
+export interface Sport {
 	user_id: number;
 	Username: string
 	SportName: string
