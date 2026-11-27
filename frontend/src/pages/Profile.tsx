@@ -6,12 +6,6 @@ function get_login_user() {
 	return 2;
 }
 
-interface Sport {
-	user_id: number;
-	Username: string
-	SportName: string
-}
-
 async function getSports(id: number): Sport[] {
 	const response = await fetch(`/api/user_sport/${id}`); 
 	if (!response.ok) {

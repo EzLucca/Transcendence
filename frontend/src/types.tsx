@@ -1,3 +1,13 @@
+// Data stored for each user.
+export interface User {
+  id: number;
+	firstname: string;
+	lastname: string;
+  username: string;
+  email: string;
+	dob: string;
+}
+
 export type ChatMessage = {
   id: number;
   sender: string;
@@ -13,3 +23,9 @@ export type Conversation = {
   info: string;
   messages: ChatMessage[];
 };
+
+interface Sport {
+	user_id: number;
+	Username: string
+	SportName: string
+}
