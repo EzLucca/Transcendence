@@ -27,17 +27,17 @@ type User struct {
 }
 
 type User_Availability struct {
-	ID int `json:"user_id"`
-	Username string `json: "user_name" binding:"required"`
-	DayOfTheWeek string `json: "day_of_the_week" binding:"required"`
-	StartTime string `json: "start_time" binding:"required"`
-	EndTime string `json: "end_time" binding:"required"`
+	ID           int    `json:"user_id"`
+	Username     string `json:"user_name" binding:"required"`
+	DayOfTheWeek string `json:"day_of_the_week" binding:"required"`
+	StartTime    string `json:"start_time" binding:"required"`
+	EndTime      string `json:"end_time" binding:"required"`
 }
 
 type User_Sport struct {
-	ID int `json:"user_id"`
-	Username string `json: "user_name" binding:"required"`
-	SportName string `json: "sport_name" binding:"required"`
+	ID        int    `json:"user_id"`
+	Username  string `json:"user_name" binding:"required"`
+	SportName string `json:"sport_name" binding:"required"`
 }
 
 // HTTP handler for GET /api/users.

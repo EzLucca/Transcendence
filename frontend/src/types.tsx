@@ -1,11 +1,11 @@
 // Data stored for each user.
 export interface User {
   id: number;
-	firstname: string;
-	lastname: string;
+  firstname: string;
+  lastname: string;
   username: string;
   email: string;
-	dob: string;
+  dob: string;
 }
 
 export type ChatMessage = {
@@ -25,15 +25,15 @@ export type Conversation = {
 };
 
 export interface Availability {
-	ID: int;
-	Username: string;
-	DayOfTheWeek: string;
-	StartTime: string;
-	EndTime: string;
+  ID: number;
+  Username: string;
+  DayOfTheWeek: string;
+  StartTime: string;
+  EndTime: string;
 }
 
 export interface Sport {
-	user_id: number;
-	Username: string
-	SportName: string
+  user_id: number;
+  Username: string;
+  SportName: string;
 }
