@@ -95,6 +95,14 @@ var create_queries = []string{
 	`,
 }
 
+var views = []string{
+	`create view user_sport_view as
+	select users.id as user_id, users.username as user_name, sports.name as sport_name
+	from users join user_sports on users.id = user_sports.user_id
+	join sports on user_sports.sport_id = sports.id;
+	`,
+}
+
 // NOTE(hieu): i asked the clanker to generate these test data 😆
 var insert_queries = []string{
 	// users
@@ -211,6 +219,14 @@ func initDatabase() {
 				log.Fatal("statement: ", insert_queries[i], err)
 			}
 		}
+
+		for i := 0; i < len(views); i++ {
+			_, err = db.Exec(views[i])
+			if err != nil {
+				log.Fatal("statement: ", views[i], err)
+			}
+		}
+
 	} else {
 		db, err = sql.Open("sqlite", db_name)
 		if err != nil {
