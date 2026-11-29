@@ -3,20 +3,22 @@ import { useAuth } from "../features/users/AuthContext";
 function Home() {
   const { user, loading, error } = useAuth();
 
+  let status = "Not logged in";
+
+    if (loading) {
+    status = "Checking login...";
+    } else if (error) {
+    status = error;
+    } else if (user) {
+    status = `Logged in as ${user.username} (${user.email})`;
+    }
+
   return (
     <main className="page-layout">
       <section id="home" className="space-y-4">
         <h1 className="page-title">Home</h1>
         {/* Temporary display for checking login and page refresh behavior. */}
-        <p role="status">
-          {loading
-            ? "Checking login..."
-            : error
-              ? error
-              : user
-                ? `Logged in as ${user.username} (${user.email})`
-                : "Not logged in"}
-        </p>
+        <p role="status">{status}</p>
       </section>
 
       <section id="discover" className="mt-15 space-y-2">
