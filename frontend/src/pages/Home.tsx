@@ -1,4 +1,4 @@
-import { useAuth } from "../features/users/AuthContext";
+import { useAuth } from "../features/users/AuthProvider";
 
 function Home() {
   const { user, loading, error } = useAuth();

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Button from "../../components/ui/Button";
 import InputField from "../../components/ui/InputField";
-import { useAuth } from "./AuthContext";
+import { useAuth } from "./AuthProvider";
 
 type LoginFormProps = {
   onSuccess: () => void;
