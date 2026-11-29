@@ -53,7 +53,7 @@ func TestCreateDuplicateUsers(t *testing.T) {
 
 	//prepare fake post request and response receiver
 	router := gin.New()
-	router.POST("/api/users", createUser)
+	router.POST("/api/users", handleRegistration)
 
 	request := httptest.NewRequest(
 		http.MethodPost,
@@ -61,7 +61,7 @@ func TestCreateDuplicateUsers(t *testing.T) {
 		strings.NewReader(
 			`{"username": "test", "email": "hie@er.com", "firstname": "hieu", "lastname": "plahm", "dob": "01/10/1991", "password": "TestPassword123!"}`),
 	)
-	request.Header.Set("Content-Type", "application/json") //because createUser() expects JSON
+	request.Header.Set("Content-Type", "application/json") //because handleRegistration() expects JSON
 
 	response := httptest.NewRecorder()
 
@@ -116,7 +116,7 @@ func TestCreateUserStoresPasswordHash(t *testing.T) {
 	}
 
 	router := gin.New()
-	router.POST("/api/users", createUser)
+	router.POST("/api/users", handleRegistration)
 
 	request := httptest.NewRequest(
 		http.MethodPost,
@@ -215,7 +215,7 @@ func TestCreateUserRejectsInvalidPasswords(t *testing.T) {
 			}
 
 			router := gin.New()
-			router.POST("/api/users", createUser)
+			router.POST("/api/users", handleRegistration)
 
 			request := httptest.NewRequest(
 				http.MethodPost,

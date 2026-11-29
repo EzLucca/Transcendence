@@ -89,7 +89,7 @@ curl -X POST localhost:8080/api/users -H 'Content-Type: application/json' -d '{"
 ```
 */
 
-func createUser(ctx *gin.Context) {
+func handleRegistration(ctx *gin.Context) {
 	var user CreateUserRequest
 
 	// Read JSON request body into user.

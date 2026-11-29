@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { getCurrentUser, loginUser } from "./usersApi";
+import { fetchCurrentUser, loginUser } from "./usersApi";
 import type { User } from "./userTypes";
 
 // 1. Describe the values shared with the app and create their context.
@@ -31,7 +31,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     // so late responses are ignored after cleanup.
     let active = true;
 
-    getCurrentUser()
+    fetchCurrentUser()
       .then((currentUser) => {
         if (active) {
           setUser(currentUser);

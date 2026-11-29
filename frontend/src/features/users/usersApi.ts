@@ -12,7 +12,7 @@ export async function getUsers(): Promise<User[]> {
 }
 
 // async function that will save the user on the database
-export async function createUser(
+export async function registerUser(
   username: string,
   email: string,
   firstname: string,
@@ -61,7 +61,7 @@ export async function loginUser(email: string, password: string): Promise<User> 
 }
 
 // Check the login cookie and return the current user, or null if logged out.
-export async function getCurrentUser(): Promise<User | null> {
+export async function fetchCurrentUser(): Promise<User | null> {
   const response = await fetch("/api/auth/me");
 
   // Unauthorized

@@ -60,8 +60,8 @@ func setupLoginTest(t *testing.T) *gin.Engine {
 	}
 
 	router := gin.New()
-	router.POST("/api/auth/login", login)
-	router.GET("/api/auth/me", requireAuth, getCurrentUser)
+	router.POST("/api/auth/login", handleLogin)
+	router.GET("/api/auth/me", requireAuth, handleCurrentUser)
 	return router
 }
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createUser } from "./usersApi";
+import { registerUser } from "./usersApi";
 import InputField from "../../components/ui/InputField";
 import Button from "../../components/ui/Button";
 
@@ -24,7 +24,7 @@ function CreateUserForm() {
     try {
       // async function to make api call to create save user on database
       // otherwise will throw error
-      await createUser(username, email, firstName, lastName, dob, password);
+      await registerUser(username, email, firstName, lastName, dob, password);
 
       // Reset to empty
       setUsername("");

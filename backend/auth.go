@@ -18,7 +18,7 @@ type LoginRequest struct {
 	Password string `json:"password" binding:"required"`
 }
 
-func login(ctx *gin.Context) {
+func handleLogin(ctx *gin.Context) {
 	// --- Read the login request ---
 
 	var request LoginRequest
@@ -117,7 +117,7 @@ func login(ctx *gin.Context) {
 		Expires:  expiresAt,
 		HttpOnly: true,
 		Secure:   false, // Use true when we enable HTTPS.
-		SameSite: http.SameSiteLaxMode,
+		SameSite: http.SameSiteLaxMode, // Restrict sending this cookie with requests from other sites.
 	})
 
 	// --- Return user details ---
@@ -179,8 +179,8 @@ func requireAuth(ctx *gin.Context) {
 	ctx.Next()
 }
 
-// getCurrentUser returns the account details for the user identified by requireAuth.
-func getCurrentUser(ctx *gin.Context) {
+// handleCurrentUser returns the account details for the user identified by requireAuth.
+func handleCurrentUser(ctx *gin.Context) {
 	userID := ctx.GetInt("user_id")
 
 	var user User
