@@ -113,7 +113,7 @@ func TestGetUser(t *testing.T) {
 
 	if _, err = db.Exec(
 		`INSERT INTO users (id, username, email, first_name, last_name, dob)
-		 VALUES (1, 'jsmith', 'john.smith@example.com', 'John', 'Smith', '1992-03-14')`,
+		VALUES (1, 'jsmith', 'john.smith@example.com', 'John', 'Smith', '1992-03-14')`,
 	); err != nil {
 		t.Fatal(err)
 	}
@@ -197,5 +197,90 @@ func TestGetUser(t *testing.T) {
 				t.Errorf("expected body %s, got %s", tc.wantBody, got)
 			}
 		})
+	}
+}
+
+func TestDeleteUser(t *testing.T) {
+	testDb, err := sql.Open("sqlite", ":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	testDb.SetMaxOpenConns(1) // in-memory DB lives in one connection
+	db = testDb
+	defer db.Close()
+
+	if _, err = db.Exec(create_queries[users]); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.Exec(
+		`INSERT INTO users (id, username, email, first_name, last_name, dob) VALUES
+		(1, 'jsmith', 'john.smith@example.com', 'John', 'Smith', '1992-03-14'),
+		(2, 'ajones', 'alice.jones@example.com', 'Alice', 'Jones', '1992-12-24')`,
+	); err != nil {
+		t.Fatal(err)
+	}
+
+	router := gin.New()
+	router.DELETE("/api/users/:id", deleteUser)
+	router.GET("/api/users", getUsers)
+
+	// 2. ACT + 3. ASSERT — run in order; "existing user" mutates the fixture.
+	tests := []struct {
+		name       string
+		id         string
+		wantStatus int
+		wantBody   string
+	}{
+		{"non-numeric id", "abc", http.StatusBadRequest, `{"error":"Invalid user ID"}`},
+		{"zero id", "0", http.StatusBadRequest, `{"error":"Invalid user ID"}`},
+		{"negative id", "-1", http.StatusBadRequest, `{"error":"Invalid user ID"}`},
+		{"overflow id", "99999999999999999999", http.StatusBadRequest, `{"error":"Invalid user ID"}`},
+		{"unknown user", "999", http.StatusNotFound, `{"error":"User not found"}`},
+		{"existing user", "1", http.StatusOK, `{"message":"User deleted"}`},
+		{"already deleted user", "1", http.StatusNotFound, `{"error":"User not found"}`},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			request := httptest.NewRequest(http.MethodDelete, "/api/users/"+tc.id, nil)
+			response := httptest.NewRecorder()
+
+			router.ServeHTTP(response, request)
+
+			if response.Code != tc.wantStatus {
+				t.Fatalf("expected status %d, got %d (body: %s)",
+					tc.wantStatus, response.Code, response.Body.String())
+			}
+			if got := response.Body.String(); got != tc.wantBody {
+				t.Errorf("expected body %s, got %s", tc.wantBody, got)
+			}
+		})
+	}
+
+	// The row is really gone from the DB...
+	var count int
+	if err := db.QueryRow("SELECT COUNT(*) FROM users WHERE id = 1").Scan(&count); err != nil {
+		t.Fatal(err)
+	}
+	if count != 0 {
+		t.Errorf("expected user 1 to be deleted, but it is still in the database")
+	}
+
+	// ...and GET /api/users no longer lists them, while user 2 survives.
+	request := httptest.NewRequest(http.MethodGet, "/api/users", nil)
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, request)
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("expected 200 from GET /api/users, got %d (body: %s)",
+			response.Code, response.Body.String())
+	}
+
+	var users []User
+	if err := json.NewDecoder(response.Body).Decode(&users); err != nil {
+		t.Fatalf("failed to decode response: %v", err)
+	}
+	if len(users) != 1 || users[0].ID != 2 || users[0].Username != "ajones" {
+		t.Errorf("expected only user 2 (ajones), got %+v", users)
 	}
 }
