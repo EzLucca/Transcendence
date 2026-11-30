@@ -27,6 +27,7 @@ func main() {
 	router.POST("/api/auth/login", handleLogin)
 	router.POST("/api/auth/logout", handleLogout)
 	router.GET("/api/auth/me", requireAuth, handleCurrentUser)
+	router.GET("/api/users/:id", getUser)
 
 	fmt.Println("Server running on :8080")
 

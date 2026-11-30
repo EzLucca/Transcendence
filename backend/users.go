@@ -1,11 +1,13 @@
 package main
 
 import (
+	"database/sql"
 	"errors"
 	"golang.org/x/crypto/bcrypt"
 	"log"
 	"net/http"
 	"net/mail"
+	"strconv"
 	"strings"
 	"unicode"
 
@@ -240,4 +242,31 @@ func handleRegistration(ctx *gin.Context) {
 		"lastname":  user.LastName,
 		"dob":       user.DOB,
 	})
+}
+
+func getUser(ctx *gin.Context) {
+	id, err := strconv.Atoi(ctx.Param("id"))
+	if err != nil || id <= 0 {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
+		return
+	}
+
+	var user User
+	err = db.QueryRow(
+		"SELECT id, username, email, first_name, last_name, dob FROM users WHERE id = ?",
+		id,
+	).Scan(&user.ID, &user.Username, &user.Email,
+		&user.FirstName, &user.LastName, &user.DOB)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		ctx.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+		return
+	}
+	if err != nil {
+		log.Printf("err: %v", err)
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get user"})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, user)
 }
