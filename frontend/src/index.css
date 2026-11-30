@@ -106,6 +106,18 @@
   }
 }
 
+/* Moves up-left on hover and leaves a hard black shadow behind */
+@utility hover-lift {
+  transition:
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out;
+
+  &:hover {
+    transform: translate(-4px, -4px);
+    box-shadow: 4px 4px 0 var(--color-main-text);
+  }
+}
+
 /* Shared form recipe */
 
 @utility field-input {
