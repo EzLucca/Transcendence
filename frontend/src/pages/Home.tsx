@@ -5,13 +5,13 @@ function Home() {
 
   let status = "Not logged in";
 
-    if (loading) {
+  if (loading) {
     status = "Checking login...";
-    } else if (error) {
+  } else if (error) {
     status = error;
-    } else if (user) {
+  } else if (user) {
     status = `Logged in as ${user.username} (${user.email})`;
-    }
+  }
 
   return (
     <main className="page-layout">

@@ -62,7 +62,7 @@ export async function loginUser(email: string, password: string): Promise<User> 
 
 export async function logoutUser(): Promise<void> {
   const response = await fetch("/api/auth/logout", {
-    method: "POST",
+    method: "POST"
   });
 
   if (!response.ok) {

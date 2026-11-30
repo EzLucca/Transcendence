@@ -116,7 +116,7 @@ func handleLogin(ctx *gin.Context) {
 		Path:     "/",
 		Expires:  expiresAt,
 		HttpOnly: true,
-		Secure:   false, // Use true when we enable HTTPS.
+		Secure:   false,                // Use true when we enable HTTPS.
 		SameSite: http.SameSiteLaxMode, // Restrict sending this cookie with requests from other sites.
 	})
 

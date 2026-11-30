@@ -66,10 +66,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     await logoutUser();
     setUser(null);
     setError("");
-  }
+  };
 
   return (
-    <AuthContext.Provider value={{ user, loading, error, login, logout }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ user, loading, error, login, logout }}>
+      {children}
+    </AuthContext.Provider>
   );
 }
 
