@@ -1,3 +1,5 @@
+import SessionList from "../features/sessions/SessionList";
+
 function Home() {
   return (
     <main className="page-layout">
@@ -8,6 +10,7 @@ function Home() {
       <section id="discover" className="mt-15 space-y-2">
         <h2 className="section-title">Discover</h2>
         <p className="intro-text">Discover users and explore what's new.</p>
+        <SessionList />
       </section>
     </main>
   );
