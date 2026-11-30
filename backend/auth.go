@@ -130,6 +130,42 @@ func handleLogin(ctx *gin.Context) {
 	})
 }
 
+// handleLogout invalidates the session and clears the browser's login cookie.
+func handleLogout(ctx *gin.Context) {
+	token, err := ctx.Cookie("auth_token")
+
+	// No cookie means there is no session token to revoke.
+	if err == nil && token != "" {
+		tokenHash := sha256.Sum256([]byte(token))
+		tokenHashText := hex.EncodeToString(tokenHash[:])
+
+		_, err := db.Exec(
+			"DELETE FROM auth_sessions WHERE token_hash = ?",
+			tokenHashText,
+		)
+		if err != nil {
+			ctx.JSON(http.StatusInternalServerError, gin.H{
+				"error": "Failed to log out",
+			})
+			return
+		}
+	}
+
+	// Match the login cookie's name and path, then expire it.
+	http.SetCookie(ctx.Writer, &http.Cookie{
+		Name:     "auth_token",
+		Value:    "",
+		Path:     "/",
+		Expires:  time.Unix(1, 0),
+		MaxAge:   -1,
+		HttpOnly: true,
+		Secure:   false, // Match login; use true with HTTPS.
+		SameSite: http.SameSiteLaxMode,
+	})
+
+	ctx.Status(http.StatusNoContent)
+}
+
 // requireAuth checks the login cookie before allowing access to a protected route.
 // It hashes the token and looks for a matching, unexpired login in auth_sessions.
 // If valid, it passes the user ID to the next handler. Otherwise, it rejects the request.

@@ -60,6 +60,16 @@ export async function loginUser(email: string, password: string): Promise<User> 
   return data;
 }
 
+export async function logoutUser(): Promise<void> {
+  const response = await fetch("/api/auth/logout", {
+    method: "POST",
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to log out");
+  }
+}
+
 // Check the login cookie and return the current user, or null if logged out.
 export async function fetchCurrentUser(): Promise<User | null> {
   const response = await fetch("/api/auth/me");

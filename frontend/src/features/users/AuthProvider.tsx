@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { fetchCurrentUser, loginUser } from "./usersApi";
+import { fetchCurrentUser, loginUser, logoutUser } from "./usersApi";
 import type { User } from "./userTypes";
 
 // 1. Describe the values shared with the app and create their context.
@@ -9,6 +9,7 @@ type AuthContextValue = {
   loading: boolean;
   error: string;
   login: (email: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -61,8 +62,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setError("");
   };
 
+  const logout = async () => {
+    await logoutUser();
+    setUser(null);
+    setError("");
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, error, login }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ user, loading, error, login, logout }}>{children}</AuthContext.Provider>
   );
 }
 
