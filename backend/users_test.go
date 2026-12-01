@@ -373,10 +373,15 @@ func TestDeleteUser(t *testing.T) {
 	if _, err = db.Exec(create_queries[users]); err != nil {
 		t.Fatal(err)
 	}
+	passwordHash, err := bcrypt.GenerateFromPassword([]byte("TestPassword123!"), bcrypt.MinCost)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if _, err = db.Exec(
-		`INSERT INTO users (id, username, email, first_name, last_name, dob) VALUES
-		(1, 'jsmith', 'john.smith@example.com', 'John', 'Smith', '1992-03-14'),
-		(2, 'ajones', 'alice.jones@example.com', 'Alice', 'Jones', '1992-12-24')`,
+		`INSERT INTO users (id, username, email, first_name, last_name, dob, password_hash) VALUES
+		(1, 'jsmith', 'john.smith@example.com', 'John', 'Smith', '1992-03-14', ?),
+		(2, 'ajones', 'alice.jones@example.com', 'Alice', 'Jones', '1992-12-24', ?)`,
+		string(passwordHash), string(passwordHash),
 	); err != nil {
 		t.Fatal(err)
 	}
