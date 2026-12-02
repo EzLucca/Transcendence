@@ -30,7 +30,7 @@ function AuthPopup({ onClose }: AuthPopupProps) {
           Sign up
         </Button>
       </div>
-      {view === "login" ? <LoginForm /> : <CreateUserForm />}
+      {view === "login" ? <LoginForm onSuccess={onClose} /> : <CreateUserForm />}{" "}
     </Popup>
   );
 }
