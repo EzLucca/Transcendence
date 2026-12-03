@@ -23,12 +23,13 @@ export async function getUsers(): Promise<User[]> {
 }
 
 // async function that will save the user on the database
-export async function createUser(
+export async function registerUser(
   username: string,
   email: string,
   firstname: string,
   lastname: string,
-  dob: string
+  dob: string,
+  password: string
 ): Promise<void> {
   const response = await fetch("/api/users", {
     method: "POST",
@@ -40,7 +41,8 @@ export async function createUser(
       email,
       firstname,
       lastname,
-      dob
+      dob,
+      password
     })
   });
 
@@ -48,4 +50,51 @@ export async function createUser(
     const data = await response.json();
     throw new Error(data.error || "Failed to create users");
   }
+}
+
+// Submit credentials. The browser saves the login cookie from the response.
+export async function loginUser(email: string, password: string): Promise<User> {
+  const response = await fetch("/api/auth/login", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ email, password })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to log in");
+  }
+
+  return data;
+}
+
+export async function logoutUser(): Promise<void> {
+  const response = await fetch("/api/auth/logout", {
+    method: "POST"
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to log out");
+  }
+}
+
+// Check the login cookie and return the current user, or null if logged out.
+export async function fetchCurrentUser(): Promise<User | null> {
+  const response = await fetch("/api/auth/me");
+
+  // Unauthorized
+  if (response.status === 401) {
+    return null;
+  }
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to get current user");
+  }
+
+  return data;
 }
