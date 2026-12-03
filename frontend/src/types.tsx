@@ -25,15 +25,15 @@ export type Conversation = {
 };
 
 export interface Availability {
-  ID: number;
-  Username: string;
-  DayOfTheWeek: string;
-  StartTime: string;
-  EndTime: string;
+  user_id: number;
+  user_name: string;
+  day_of_the_week: string;
+  start_time: string;
+  end_time: string;
 }
 
 export interface Sport {
   user_id: number;
-  Username: string;
-  SportName: string;
+  user_name: string;
+  sport_name: string;
 }
