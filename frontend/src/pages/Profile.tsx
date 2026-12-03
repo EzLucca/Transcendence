@@ -1,14 +1,12 @@
-import { getUser } from "../features/users/usersApi";
 import { useEffect, useState } from "react";
-import type { User, Sport, Availability } from "../types";
-
-// TODO(hieu): placeholder function
-function get_login_user() {
-  return 3;
-}
+import type { Sport, Availability } from "../types";
+import { useAuth } from "../features/users/AuthProvider";
 
 async function getSports(id: number): Promise<Sport[]> {
   const response = await fetch(`/api/user_sport/${id}`);
+  if (response.status === 404) {
+    return [];
+  }
   if (!response.ok) {
     throw new Error("Failed to fetch user_sport");
   }
@@ -18,6 +16,9 @@ async function getSports(id: number): Promise<Sport[]> {
 
 async function getAvailability(id: number): Promise<Availability[]> {
   const response = await fetch(`/api/user_availability/${id}`);
+  if (response.status === 404) {
+    return [];
+  }
   if (!response.ok) {
     throw new Error("Failed to fetch availability");
   }
@@ -26,18 +27,21 @@ async function getAvailability(id: number): Promise<Availability[]> {
 }
 
 function Profile() {
-  const [user, setUser] = useState<User | null>(null);
-  const [sports, setSports] = useState<Sport[] | null>(null);
-  const [availability, setAvailability] = useState<Availability[] | null>(null);
-  const user_id = get_login_user();
+  const { user, loading, error } = useAuth();
+  const [sports, setSports] = useState<Sport[]>([]);
+  const [availability, setAvailability] = useState<Availability[]>([]);
 
   useEffect(() => {
-    getUser(user_id).then((data) => setUser(data));
-    getSports(user_id).then((data) => setSports(data));
-    getAvailability(user_id).then((data) => setAvailability(data));
-  }, [user_id]);
+    if (!user) {
+      return;
+    }
+		getSports(user.id).then((data) => setSports(data))
+		getAvailability(user.id).then((data) => setAvailability(data))
+  }, [user]);
 
-  if (!user || !sports || !availability) return <p>Loading..</p>;
+  if (loading) return <p>Loading..</p>;
+  if (error) return <p>{error}</p>;
+  if (!user) return <p>Please log in to view your profile.</p>;
 
   return (
     <main className="page-layout">
@@ -53,15 +57,15 @@ function Profile() {
         {" "}
         Sports I play:{" "}
         {sports.map((sport) => (
-          <li key={sport.SportName}>{sport.SportName}</li>
+          <li key={sport.sport_name}>{sport.sport_name}</li>
         ))}{" "}
       </div>
       <br />
       <div>
         My availibility:{" "}
         {availability.map((a) => (
-          <li key={`${a.ID} - ${a.DayOfTheWeek}`}>
-            {a.DayOfTheWeek}: {a.StartTime} - {a.EndTime}
+          <li key={`${a.user_id} - ${a.day_of_the_week}`}>
+            {a.day_of_the_week}: {a.start_time} - {a.end_time}
           </li>
         ))}
       </div>
