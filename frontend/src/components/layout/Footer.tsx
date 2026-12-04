@@ -10,7 +10,7 @@ function Footer() {
   return (
     <footer
       aria-label="Footer"
-      className="z-50 border-t-2 border-main-text bg-content-bg px-4 py-3 lg:px-10 left-0 right-0"
+      className="z-50 border-t border-border bg-content-bg px-4 py-3 lg:px-10 left-0 right-0"
     >
       <div className="flex gap-12">
         <span>
@@ -145,14 +145,14 @@ function Footer() {
             id="language"
             value={lang}
             onChange={(e) => setLang(e.target.value)}
-            className="border-2 border-main-text bg-content-bg px-3 py-2 text-button font-mono"
+            className="rounded-box bg-content-bg px-3 py-2 text-button font-mono"
           >
             <option value="en">🌐 EN</option>
             <option value="fi">🌐 FI</option>
           </select>
         </div>
       </div>
-      <hr className="w-full border-main-text border-dashed" />
+      <hr className="w-full border-border border-dashed" />
 
       <div className="text-xs opacity-60">
         MADE IN HELSINKI BY FOUR PEOPLE WHO MOSTLY SPEAK C - 42 TRANSCENDENCE

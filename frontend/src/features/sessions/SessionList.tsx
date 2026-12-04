@@ -9,12 +9,12 @@ function SessionList() {
 
   return (
     <>
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {mockSessions.map((session) => (
           <SessionCard
             key={session.id}
             session={session}
-            onJoin={() => setSelectedSession(session)} // ← 3. Join stores this session
+            onJoin={() => setSelectedSession(session)}
           />
         ))}
       </div>
