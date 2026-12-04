@@ -3,6 +3,7 @@ package main
 import (
 	"database/sql"
 	"errors"
+	"golang.org/x/crypto/bcrypt"
 	"log"
 	"net/http"
 	"net/mail"
@@ -14,9 +15,7 @@ import (
 	sqlite "modernc.org/sqlite"
 )
 
-// Structs work similarly to C/C++.
-// Capitalized fields are exported (accessible from other packages).
-// JSON tags define the field names when converted to JSON.
+// User holds user information we can return to the frontend.
 type User struct {
 	ID        int    `json:"id"`
 	Username  string `json:"username"   binding:"required"`
@@ -24,6 +23,12 @@ type User struct {
 	FirstName string `json:"firstname"  binding:"required"`
 	LastName  string `json:"lastname"   binding:"required"`
 	DOB       string `json:"dob"        binding:"required"`
+}
+
+// CreateUserRequest holds the same fields, plus the password submitted during signup.
+type CreateUserRequest struct {
+	User
+	Password string `json:"password" binding:"required"`
 }
 
 // HTTP handler for GET /api/users.
@@ -86,8 +91,8 @@ curl -X POST localhost:8080/api/users -H 'Content-Type: application/json' -d '{"
 ```
 */
 
-func createUser(ctx *gin.Context) {
-	var user User
+func handleRegistration(ctx *gin.Context) {
+	var user CreateUserRequest
 
 	// Read JSON request body into user.
 	if err := ctx.ShouldBindJSON(&user); err != nil {
@@ -97,12 +102,14 @@ func createUser(ctx *gin.Context) {
 		return
 	}
 
+	// Validate user fields.
 	// TODO: validate inputs more thoroughly. gin does some validation. verify this: https://gin-gonic.com/en/docs/binding/binding-and-validation/
 	{
 		user.Username = strings.TrimSpace(user.Username)
 		user.FirstName = strings.TrimSpace(user.FirstName)
 		user.LastName = strings.TrimSpace(user.LastName)
 		user.DOB = strings.TrimSpace(user.DOB)
+
 		if user.Username == "" {
 			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Empty username"})
 			return
@@ -114,7 +121,26 @@ func createUser(ctx *gin.Context) {
 		}
 	}
 
-	// parse email
+	// Validate password.
+	{
+		// Require at least 8 characters.
+		if len([]rune(user.Password)) < 8 {
+			ctx.JSON(http.StatusBadRequest, gin.H{
+				"error": "Password must contain at least 8 characters",
+			})
+			return
+		}
+
+		// Bcrypt can only hash passwords up to 72 bytes.
+		if len(user.Password) > 72 {
+			ctx.JSON(http.StatusBadRequest, gin.H{
+				"error": "Password must not exceed 72 bytes",
+			})
+			return
+		}
+	}
+
+	// Validate email.
 	{
 		if user.Email == "" {
 			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Empty email"})
@@ -155,13 +181,28 @@ func createUser(ctx *gin.Context) {
 		}
 	}
 
+	// GenerateFromPassword uses bcrypt to turn the password into a hash for storage.
+	// During login, CompareHashAndPassword checks a password against that hash.
+	// Docs: https://pkg.go.dev/golang.org/x/crypto/bcrypt#GenerateFromPassword
+	passwordHash, err := bcrypt.GenerateFromPassword(
+		[]byte(user.Password),
+		bcrypt.DefaultCost,
+	)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Failed to create user",
+		})
+		return
+	}
+
 	result, err := db.Exec(
-		"INSERT INTO users (username, email, first_name, last_name, dob) VALUES (?, ?, ?, ?, ?)",
+		"INSERT INTO users (username, email, first_name, last_name, dob, password_hash) VALUES (?, ?, ?, ?, ?, ?)",
 		user.Username,
 		user.Email,
 		user.FirstName,
 		user.LastName,
 		user.DOB,
+		string(passwordHash),
 	)
 
 	if err != nil {
@@ -228,4 +269,37 @@ func getUser(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, user)
+}
+
+func deleteUser(ctx *gin.Context) {
+	id, err := strconv.Atoi(ctx.Param("id"))
+	// validate the requested id
+	if err != nil || id <= 0 {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
+		return
+	}
+
+	// Execute the delete of the requested id
+	result, err := db.Exec("DELETE FROM users WHERE id = ?", id)
+
+	if err != nil {
+		log.Printf("err: %v", err)
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to delete user"})
+		return
+	}
+
+	// RowsAffected returns how many rows were deleted. If 0 was deleted means that no user found
+	rows, err := result.RowsAffected()
+	if err != nil {
+		log.Printf("err: %v", err)
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to delete user"})
+		return
+	}
+
+	if rows == 0 {
+		ctx.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "User deleted"})
 }

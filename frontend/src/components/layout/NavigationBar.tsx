@@ -4,6 +4,7 @@ import Button from "../ui/Button";
 import NavigationPopup from "./NavigationPopup";
 import menuIcon from "../../assets/icons/menuIcon.svg";
 import closeIcon from "../../assets/icons/closeIcon.svg";
+import { useAuth } from "../../features/users/AuthProvider";
 
 type Tab = "Home" | "Discover" | "Create" | "Messages" | "Profile" | "Login";
 
@@ -11,6 +12,10 @@ function NavigationBar() {
   const [activeTab, setActiveTab] = useState<Tab>("Home");
   const [popup, setPopup] = useState<"Create" | "Messages" | "Login" | null>(null);
   const [open, setOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
+
+  const { user, loading, logout } = useAuth();
 
   const navigate = useNavigate();
 
@@ -45,7 +50,26 @@ function NavigationBar() {
     navigate("/profile");
   };
 
-  const tabs = ["Home", "Discover", "Create", "Messages", "Profile", "Login"] as const;
+  const handleLogout = async () => {
+    if (loading || loggingOut) return;
+
+    setLoggingOut(true);
+    setLogoutError("");
+
+    try {
+      await logout();
+      setPopup(null);
+      setOpen(false);
+      setActiveTab("Home");
+      navigate("/");
+    } catch (error) {
+      setLogoutError(error instanceof Error ? error.message : "Failed to log out");
+    } finally {
+      setLoggingOut(false);
+    }
+  };
+
+  const tabs = ["Home", "Discover", "Create", "Messages", "Profile"] as const;
 
   return (
     <>
@@ -77,15 +101,35 @@ function NavigationBar() {
               className={`w-full border-transparent md:w-auto ${activeTab === tab ? "underline decoration-highlight decoration-4 underline-offset-8" : ""}`}
               onClick={() => handleTabClick(tab)}
               aria-current={
-                activeTab === tab && tab !== "Create" && tab !== "Messages" && tab !== "Login"
-                  ? "page"
-                  : undefined
+                activeTab === tab && tab !== "Create" && tab !== "Messages" ? "page" : undefined
               }
               aria-label={tab}
             >
               {tab}
             </Button>
           ))}
+          {user ? (
+            <Button
+              className="w-full md:w-auto"
+              onClick={handleLogout}
+              disabled={loading || loggingOut}
+            >
+              {loggingOut ? "Logging out..." : "Log out"}
+            </Button>
+          ) : (
+            <Button
+              className={`w-full md:w-auto ${activeTab === "Login" ? "bg-highlight" : ""}`}
+              onClick={() => handleTabClick("Login")}
+              disabled={loading}
+            >
+              {loading ? "Checking login..." : "Log in"}
+            </Button>
+          )}
+          {logoutError && (
+            <p className="text-error" role="alert">
+              {logoutError}
+            </p>
+          )}
         </div>
       </nav>
     </>
