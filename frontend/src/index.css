@@ -7,7 +7,7 @@
   --color-main-text: #0a0a0a;
   --color-highlight: #ffd400;
   --color-focus: #1f3bff;
-  --color-border: #0a0a0a;
+  --color-border: #333333;
   --color-error: #dc2626;
 
   /* Fonts */
@@ -37,7 +37,7 @@
   --text-label: 0.75rem;
   --text-label--line-height: 1.35;
 
-  --radius-box: 6px;
+  --radius-box: 4px;
 }
 
 /* Typography recipes */
