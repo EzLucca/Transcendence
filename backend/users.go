@@ -29,7 +29,7 @@ type User_Availability struct {
 	ID           int    `json:"user_id"`
 	Username     string `json:"user_name" binding:"required"`
 	DayOfTheWeek string `json:"day" binding:"required"`
-	SlotID 			 string `json:"slot_id" binding:"required"`
+	SlotID       string `json:"slot_id" binding:"required"`
 	StartTime    string `json:"start_time" binding:"required"`
 	EndTime      string `json:"end_time" binding:"required"`
 }

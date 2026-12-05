@@ -27,7 +27,7 @@ export type Conversation = {
 export interface Availability {
   user_id: number;
   user_name: string;
-	slot_id: number;
+  slot_id: number;
   day: string;
   start_time: string;
   end_time: string;
