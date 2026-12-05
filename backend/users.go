@@ -28,7 +28,8 @@ type User struct {
 type User_Availability struct {
 	ID           int    `json:"user_id"`
 	Username     string `json:"user_name" binding:"required"`
-	DayOfTheWeek string `json:"day_of_the_week" binding:"required"`
+	DayOfTheWeek string `json:"day" binding:"required"`
+	SlotID 			 string `json:"slot_id" binding:"required"`
 	StartTime    string `json:"start_time" binding:"required"`
 	EndTime      string `json:"end_time" binding:"required"`
 }
@@ -296,7 +297,7 @@ func getUserAvailability(ctx *gin.Context) {
 
 	for rows.Next() {
 		var row User_Availability
-		err := rows.Scan(&row.ID, &row.Username, &row.DayOfTheWeek, &row.StartTime, &row.EndTime)
+		err := rows.Scan(&row.ID, &row.Username, &row.DayOfTheWeek, &row.SlotID, &row.StartTime, &row.EndTime)
 
 		if err != nil {
 			ctx.JSON(http.StatusInternalServerError, gin.H{
