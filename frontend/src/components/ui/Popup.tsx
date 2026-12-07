@@ -11,7 +11,7 @@ function Popup({ title, onClose, children }: PopupProps) {
   return (
     <div className="fixed inset-0 z-60 overflow-y-auto bg-main-text/50 p-4">
       <section
-        className="mx-auto w-full max-w-2xl  border-2 border-main-text bg-content-bg p-6"
+        className="mx-auto w-full max-w-2xl rounded-box bg-content-bg p-6"
         role="dialog"
         aria-modal="true"
         aria-label={title}
