@@ -25,6 +25,21 @@ type User struct {
 	DOB       string `json:"dob"        binding:"required"`
 }
 
+type User_Availability struct {
+	ID           int    `json:"user_id"`
+	Username     string `json:"user_name" binding:"required"`
+	DayOfTheWeek string `json:"day" binding:"required"`
+	SlotID       int    `json:"slot_id" binding:"required"`
+	StartTime    string `json:"start_time" binding:"required"`
+	EndTime      string `json:"end_time" binding:"required"`
+}
+
+type User_Sport struct {
+	ID        int    `json:"user_id"`
+	Username  string `json:"user_name" binding:"required"`
+	SportName string `json:"sport_name" binding:"required"`
+}
+
 // CreateUserRequest holds the same fields, plus the password submitted during signup.
 type CreateUserRequest struct {
 	User
@@ -269,6 +284,84 @@ func getUser(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, user)
+}
+
+func getUserAvailability(ctx *gin.Context) {
+	id, err := strconv.Atoi(ctx.Param("id"))
+	user_availability := []User_Availability{}
+	rows, err := db.Query(
+		"select * FROM user_availability_view WHERE user_id = ?",
+		id,
+	)
+	defer rows.Close()
+
+	for rows.Next() {
+		var row User_Availability
+		err := rows.Scan(&row.ID, &row.Username, &row.DayOfTheWeek, &row.SlotID, &row.StartTime, &row.EndTime)
+
+		if err != nil {
+			ctx.JSON(http.StatusInternalServerError, gin.H{
+				"error": "Failed to read row",
+			})
+		}
+		user_availability = append(user_availability, row)
+	}
+
+	err = rows.Err()
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Failed to read user_availability",
+		})
+		return
+	}
+
+	if len(user_availability) == 0 {
+		ctx.JSON(http.StatusNotFound, gin.H{"message": "No result found"})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, user_availability)
+}
+
+func getUserSport(ctx *gin.Context) {
+	id, err := strconv.Atoi(ctx.Param("id"))
+	if err != nil || id <= 0 {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
+		return
+	}
+
+	user_sport := []User_Sport{}
+	rows, err := db.Query(
+		"select * FROM user_sport_view WHERE user_id = ?",
+		id,
+	)
+	defer rows.Close()
+
+	for rows.Next() {
+		var row User_Sport
+		err := rows.Scan(&row.ID, &row.Username, &row.SportName)
+		if err != nil {
+			ctx.JSON(http.StatusInternalServerError, gin.H{
+				"error": "Failed to read row",
+			})
+		}
+		user_sport = append(user_sport, row)
+	}
+
+	err = rows.Err()
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Failed to read user_availability",
+		})
+		return
+	}
+
+	if len(user_sport) == 0 {
+		ctx.JSON(http.StatusNotFound, gin.H{"message": "No result found"})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, user_sport)
 }
 
 func deleteUser(ctx *gin.Context) {

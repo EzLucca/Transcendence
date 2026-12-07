@@ -62,12 +62,19 @@ var create_queries = []string{
 	unique (requester_id, receiver_id)
 	);`,
 
+	`CREATE TABLE IF NOT EXISTS "day_of_the_week" (
+	"id" integer PRIMARY KEY,
+	"day" string
+	);
+	`,
+
 	`CREATE TABLE IF NOT EXISTS "availability" (
 	"id" integer PRIMARY KEY AUTOINCREMENT,
-	"day_of_the_week" text,
+	"day_id" integer,
 	user_id integer,
 	time_slot_id integer,
 	FOREIGN key(user_id) REFERENCES users(id),
+	FOREIGN key(day_id) REFERENCES day_of_the_week(id),
 	FOREIGN key(time_slot_id) REFERENCES time_slot(id)
 	);
 	`,
@@ -92,8 +99,7 @@ var create_queries = []string{
 	participant_id integer,
 	FOREIGN key(session_id) REFERENCES sessions(id),
 	FOREIGN key(participant_id) REFERENCES users(id)
-	);
-	`,
+	);`,
 	// auth_sessions keeps track of logged in users.
 	// token_hash is a hash of the random token the backend creates after a successful
 	// login and sends to the browser in a cookie.
@@ -107,7 +113,22 @@ var create_queries = []string{
 	);`,
 }
 
-// NOTE(hieu): i asked the clanker to generate these test data 😆
+var views = []string{
+	`create view if not exists user_sport_view as
+	select users.id as user_id, users.username as user_name, sports.name as sport_name
+	from users join user_sports on users.id = user_sports.user_id
+	join sports on user_sports.sport_id = sports.id;
+	`,
+
+	`create view if not exists user_availability_view as
+	select u.id user_id, u.username, d.day, ts.id slot_id, ts.start_time, ts.end_time
+	from availability a
+	join time_slot ts on a.time_slot_id = ts.id
+	join day_of_the_week d on d.id = a.day_id
+	join users u on u.id = a.user_id
+	;`,
+}
+
 var insert_queries = []string{
 	// Development accounts all use password: DevPassword123!
 	`INSERT INTO users (id, username, first_name, last_name, dob, email, password_hash, created_at) VALUES
@@ -124,12 +145,23 @@ var insert_queries = []string{
 	(3, 'Running',    '2026-01-01 00:00:00'),
 	(4, 'Football',   '2026-01-01 00:00:00');`,
 
+	`insert into day_of_the_week (id, day) values
+	(1, 'Mon'),
+	(2, 'Tue'),
+	(3, 'Wed'),
+	(4, 'Thu'),
+	(5, 'Fri'),
+	(6, 'Sat'),
+	(7, 'Sun');
+	`,
+
 	// time_slot
 	`INSERT INTO time_slot (id, start_time, end_time) VALUES
-	(1, '06:00', '08:00'),
+	(1, '06:00', '12:00'),
 	(2, '12:00', '14:00'),
-	(3, '17:00', '19:00'),
-	(4, '19:00', '21:00');`,
+	(3, '14:00', '17:00'),
+	(4, '17:00', '20:00'),
+	(5, '20:00', '23:00');`,
 
 	// user_sports
 	`INSERT INTO user_sports (id, sport_id, user_id) VALUES
@@ -154,17 +186,17 @@ var insert_queries = []string{
 	(6, 5, 2, 'accepted', 1768176000, NULL);`,
 
 	// availability
-	`INSERT INTO availability (id, day_of_the_week, user_id, time_slot_id) VALUES
-	(1, 'Monday',    1, 3),
-	(2, 'Wednesday', 1, 3),
-	(3, 'Saturday',  1, 1),
-	(4, 'Monday',    2, 3),
-	(5, 'Tuesday',   2, 4),
-	(6, 'Saturday',  2, 1),
-	(7, 'Wednesday', 3, 2),
-	(8, 'Saturday',  3, 1),
-	(9, 'Friday',    4, 4),
-	(10, 'Sunday',   5, 2);`,
+	`INSERT INTO availability (id, day_id, user_id, time_slot_id) VALUES
+	(1, 1,    1, 3),
+	(2, 3, 1, 3),
+	(3, 6,  1, 1),
+	(4, 1,    2, 3),
+	(5, 2,   2, 4),
+	(6, 6,  2, 1),
+	(7, 3, 3, 2),
+	(8, 6,  3, 1),
+	(9, 5,    4, 4),
+	(10, 7,   5, 2);`,
 
 	// sessions (date as unix timestamp, duration in minutes)
 	`INSERT INTO sessions (id, sport_id, date, location, duration) VALUES
@@ -223,6 +255,14 @@ func initDatabase() {
 				log.Fatal("statement: ", insert_queries[i], err)
 			}
 		}
+
+		for i := 0; i < len(views); i++ {
+			_, err = db.Exec(views[i])
+			if err != nil {
+				log.Fatal("statement: ", views[i], err)
+			}
+		}
+
 	} else {
 		db, err = sql.Open("sqlite", db_name)
 		if err != nil {

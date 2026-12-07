@@ -1,4 +1,4 @@
-import type { User } from "./userTypes";
+import type { User } from "../../types";
 
 // Interface describes the structure of the object
 // UserListProps expect to receive a property users

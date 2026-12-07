@@ -1,6 +1,6 @@
 import { useState } from "react";
 import ChatList from "./ChatList";
-import type { Conversation } from "./messageTypes";
+import type { Conversation } from "../../types";
 import { mockChats } from "./mockChats";
 import OpenChat from "./OpenChat";
 

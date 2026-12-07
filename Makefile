@@ -20,6 +20,14 @@ frontend-lint:
 frontend-format: 
 	docker exec -it transcendence-frontend-1 sh -c "pnpm format"
 
+frontend-test:
+	docker compose exec frontend pnpm format:check
+	docker compose exec frontend pnpm lint
+	docker compose exec frontend pnpm build
+
+pretty:
+	docker compose exec frontend pnpm prettier . --write
+
 backend-run: ## Run the Go backend
 	cd backend && go run .
 

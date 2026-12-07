@@ -1,5 +1,5 @@
 import Button from "../../components/ui/Button";
-import type { Conversation } from "./messageTypes";
+import type { Conversation } from "../../types";
 
 type ChatListProps = {
   mobileChatOpen: boolean;

@@ -1,5 +1,5 @@
-import type { Conversation } from "./messageTypes";
-
+import type { Conversation } from "../../types";
+//
 // TODO: Replace these temporary conversations with data from the backend.
 export const mockChats: Conversation[] = [
   {

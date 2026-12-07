@@ -28,3 +28,6 @@ coverage
 
 # backend
 */tmp/*
+/backend/myapp
+/main.db
+/main.db-journal
