@@ -7,6 +7,7 @@
   --color-main-text: #0a0a0a;
   --color-highlight: #ffd400;
   --color-focus: #1f3bff;
+  --color-border: #333333;
   --color-error: #dc2626;
 
   /* Fonts */
@@ -35,6 +36,8 @@
 
   --text-label: 0.75rem;
   --text-label--line-height: 1.35;
+
+  --radius-box: 4px;
 }
 
 /* Typography recipes */
@@ -80,7 +83,7 @@
 }
 
 @utility button-text {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-button);
   line-height: var(--text-button--line-height);
   font-weight: 700;
@@ -89,10 +92,10 @@
 }
 
 @utility label-text {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-label);
   line-height: var(--text-label--line-height);
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
   color: var(--color-main-text);
 }
@@ -106,11 +109,24 @@
   }
 }
 
+/* Moves up-left on hover and leaves a hard black shadow behind */
+@utility hover-lift {
+  transition:
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out;
+
+  &:hover {
+    transform: translate(-4px, -4px);
+    box-shadow: 4px 4px 0 var(--color-main-text);
+  }
+}
+
 /* Shared form recipe */
 
 @utility field-input {
   width: 100%;
-  border: 2px solid var(--color-main-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-box);
   background-color: var(--color-content-bg);
   font-family: var(--font-body);
   font-size: var(--text-body);
@@ -133,4 +149,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: --spacing(2);
+}
+
+@utility rounded-box {
+  border-radius: var(--radius-box);
+  border: 1.5px solid var(--color-border);
 }
