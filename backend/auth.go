@@ -38,9 +38,9 @@ func handleLogin(ctx *gin.Context) {
 
 	// Find the account and read its password hash.
 	err := db.QueryRow(
-		"SELECT id, username, email, password_hash FROM users WHERE email = ?",
+		"SELECT id, username, email, password_hash, first_name, last_name, dob FROM users WHERE email = ?",
 		request.Email,
-	).Scan(&user.ID, &user.Username, &user.Email, &passwordHash)
+	).Scan(&user.ID, &user.Username, &user.Email, &passwordHash, &user.FirstName, &user.LastName, &user.DOB)
 
 	// Reject an email that doesn't belong to an account.
 	if errors.Is(err, sql.ErrNoRows) {
@@ -124,9 +124,12 @@ func handleLogin(ctx *gin.Context) {
 
 	// Let the frontend update its logged-in state.
 	ctx.JSON(http.StatusOK, gin.H{
-		"id":       user.ID,
-		"username": user.Username,
-		"email":    user.Email,
+		"id":        user.ID,
+		"username":  user.Username,
+		"email":     user.Email,
+		"firstname": user.FirstName,
+		"lastname":  user.LastName,
+		"dob":       user.DOB,
 	})
 }
 
@@ -221,9 +224,9 @@ func handleCurrentUser(ctx *gin.Context) {
 
 	var user User
 	err := db.QueryRow(
-		"SELECT id, username, email FROM users WHERE id = ?",
+		"SELECT id, username, email, first_name, last_name, dob FROM users WHERE id = ?",
 		userID,
-	).Scan(&user.ID, &user.Username, &user.Email)
+	).Scan(&user.ID, &user.Username, &user.Email, &user.FirstName, &user.LastName, &user.DOB)
 
 	// The account may have been deleted since the login was created.
 	if errors.Is(err, sql.ErrNoRows) {
@@ -241,8 +244,11 @@ func handleCurrentUser(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{
-		"id":       user.ID,
-		"username": user.Username,
-		"email":    user.Email,
+		"id":        user.ID,
+		"username":  user.Username,
+		"email":     user.Email,
+		"firstname": user.FirstName,
+		"lastname":  user.LastName,
+		"dob":       user.DOB,
 	})
 }

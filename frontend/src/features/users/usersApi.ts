@@ -1,10 +1,36 @@
-import type { User } from "../../types";
+import type { User, Sport, Availability } from "../../types";
+
+export async function getSports(id: number): Promise<Sport[]> {
+  const response = await fetch(`/api/user_sport/${id}`);
+  if (response.status === 404) {
+    return [];
+  }
+  if (!response.ok) {
+    throw new Error("Failed to fetch user_sport");
+  }
+  const result = await response.json();
+  return result;
+}
+
+export async function getAvailability(id: number): Promise<Availability[]> {
+  const response = await fetch(`/api/user_availability/${id}`);
+  if (response.status === 404) {
+    return [];
+  }
+  if (!response.ok) {
+    throw new Error("Failed to fetch availability");
+  }
+  const result = await response.json();
+  return result;
+}
 
 export async function getUser(id: number): Promise<User> {
   const response = await fetch(`/api/users/${id}`);
   const data = await response.json();
 
   if (!response.ok) {
+    console.log("user: ", id);
+    console.log(data);
     throw new Error(data.error || "Failed to fetch user");
   }
 

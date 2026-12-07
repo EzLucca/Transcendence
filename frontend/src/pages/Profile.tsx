@@ -2,30 +2,7 @@ import { useEffect, useState, Fragment } from "react";
 import type { Sport, Availability } from "../types";
 import { useAuth } from "../features/users/AuthProvider";
 import Button from "../components/ui/Button";
-
-async function getSports(id: number): Promise<Sport[]> {
-  const response = await fetch(`/api/user_sport/${id}`);
-  if (response.status === 404) {
-    return [];
-  }
-  if (!response.ok) {
-    throw new Error("Failed to fetch user_sport");
-  }
-  const result = await response.json();
-  return result;
-}
-
-async function getAvailability(id: number): Promise<Availability[]> {
-  const response = await fetch(`/api/user_availability/${id}`);
-  if (response.status === 404) {
-    return [];
-  }
-  if (!response.ok) {
-    throw new Error("Failed to fetch availability");
-  }
-  const result = await response.json();
-  return result;
-}
+import { getSports, getAvailability } from "../features/users/usersApi";
 
 function Profile() {
   const { user, loading, error } = useAuth();
@@ -46,11 +23,11 @@ function Profile() {
 
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const SLOTS = [
-    { id: 1, label: "MORNING" },
-    { id: 2, label: "MIDDAY" },
-    { id: 3, label: "AFTERNOON" },
-    { id: 4, label: "EVENING" },
-    { id: 5, label: "NIGHT" }
+    { id: 1, label: "Mor" },
+    { id: 2, label: "Mid" },
+    { id: 3, label: "Aft" },
+    { id: 4, label: "Eve" },
+    { id: 5, label: "Night" }
   ];
 
   const avail_set = new Set(availability.map((a) => `${a.day}|${a.slot_id}`));
@@ -80,14 +57,14 @@ function Profile() {
           <div />
 
           {DAYS.map((day) => (
-            <div key={day} className="text-center">
+            <div key={day} className="text-xs md:text-base text-center">
               {day}
             </div>
           ))}
 
           {SLOTS.map((slot) => (
             <Fragment key={slot.id}>
-              <div>{slot.label}</div>
+              <div className="text-xs md:text-base">{slot.label}</div>
 
               {DAYS.map((day) => {
                 const key = `${day}|${slot.id}`;

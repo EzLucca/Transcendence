@@ -49,10 +49,13 @@ func setupLoginTest(t *testing.T) *gin.Engine {
 	}
 
 	_, err = db.Exec(
-		"INSERT INTO users (id, username, email, password_hash) VALUES (?, ?, ?, ?)",
+		"INSERT INTO users (id, username, email, first_name, last_name, dob, password_hash) VALUES (?, ?, ?, ?, ?, ?, ?)",
 		1,
 		"alice",
 		"alice@example.com",
+		"yuan",
+		"zhang",
+		"2001-01-10",
 		string(hash),
 	)
 	if err != nil {
