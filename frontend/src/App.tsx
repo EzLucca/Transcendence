@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Home from "./pages/Home";
 import Profile from "./pages/Profile";
+import Onboarding from "./pages/Onboarding";
 import NavigationBar from "./components/layout/NavigationBar";
 import Footer from "./components/layout/Footer";
 
@@ -14,6 +15,7 @@ function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/onboarding" element={<Onboarding />} />
           </Routes>
         </main>
         <Footer />
