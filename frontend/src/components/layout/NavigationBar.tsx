@@ -77,7 +77,7 @@ function NavigationBar() {
 
       <nav
         aria-label="Main navigation"
-        className="sticky top-0 z-50 border-b-2 border-main-text bg-content-bg px-4 py-3 lg:px-10"
+        className="sticky top-0 z-50 border-b border-border bg-content-bg px-4 py-3 lg:px-10"
       >
         <Button
           className="md:hidden border-0!"
@@ -98,7 +98,7 @@ function NavigationBar() {
           {tabs.map((tab) => (
             <Button
               key={tab}
-              className={`w-full md:w-auto ${activeTab === tab ? "bg-highlight" : ""}`}
+              className={`w-full border-transparent md:w-auto ${activeTab === tab ? "underline decoration-highlight decoration-4 underline-offset-8" : ""}`}
               onClick={() => handleTabClick(tab)}
               aria-current={
                 activeTab === tab && tab !== "Create" && tab !== "Messages" ? "page" : undefined

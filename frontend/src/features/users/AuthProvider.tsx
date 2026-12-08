@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { fetchCurrentUser, loginUser, logoutUser } from "./usersApi";
-import type { User } from "./userTypes";
+import type { User } from "../../types";
 
 // 1. Describe the values shared with the app and create their context.
 type AuthContextValue = {
