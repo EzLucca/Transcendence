@@ -18,7 +18,6 @@ function NavigationBar() {
 
   const navigate = useNavigate();
   const location = useLocation();
-  console.log(`location hash: ${location.hash}`);
 
   let activeTab: Tab = "Home";
   if (location.pathname === "/profile") activeTab = "Profile";
