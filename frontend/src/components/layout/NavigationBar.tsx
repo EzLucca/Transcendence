@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import Button from "../ui/Button";
 import NavigationPopup from "./NavigationPopup";
 import menuIcon from "../../assets/icons/menuIcon.svg";
@@ -9,7 +9,6 @@ import { useAuth } from "../../features/users/AuthProvider";
 type Tab = "Home" | "Discover" | "Create" | "Messages" | "Profile" | "Login";
 
 function NavigationBar() {
-  const [activeTab, setActiveTab] = useState<Tab>("Home");
   const [popup, setPopup] = useState<"Create" | "Messages" | "Login" | null>(null);
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -18,11 +17,16 @@ function NavigationBar() {
   const { user, loading, logout } = useAuth();
 
   const navigate = useNavigate();
+  const location = useLocation();
+
+  let activeTab: Tab = "Home";
+  if (location.pathname === "/profile") activeTab = "Profile";
+  if (location.hash === "#discover") activeTab = "Discover";
+  if (popup) activeTab = popup;
 
   const handleTabClick = (tab: Tab) => {
     if (tab === "Home") {
       setPopup(null);
-      setActiveTab(tab);
 
       // Change the browser URL to /
       navigate("/");
@@ -32,7 +36,6 @@ function NavigationBar() {
 
     if (tab === "Discover") {
       setPopup(null);
-      setActiveTab(tab);
 
       navigate("/#discover");
       document.getElementById("discover")?.scrollIntoView();
@@ -40,13 +43,11 @@ function NavigationBar() {
     }
 
     if (tab === "Create" || tab === "Messages" || tab === "Login") {
-      setActiveTab(tab);
       setPopup(tab);
       return;
     }
 
     setPopup(null);
-    setActiveTab("Profile");
     navigate("/profile");
   };
 
@@ -60,7 +61,6 @@ function NavigationBar() {
       await logout();
       setPopup(null);
       setOpen(false);
-      setActiveTab("Home");
       navigate("/");
     } catch (error) {
       setLogoutError(error instanceof Error ? error.message : "Failed to log out");
