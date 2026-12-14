@@ -4,11 +4,11 @@ import (
 	"database/sql"
 	"log"
 	"os"
+	"time"
 
-	// The underscore means we import the package for its side effects.
-	// We don't call sqlite functions directly; it registers itself
-	// as a driver for Go's database/sql package.
-	_ "modernc.org/sqlite"
+	"github.com/glebarez/sqlite"
+	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 )
 
 const (
@@ -218,9 +218,12 @@ var insert_queries = []string{
 	(9, 4, 3);`,
 }
 
-// *sql.DB is a pointer to Go's database handle.
-// We'll use this variable throughout our backend.
-var db *sql.DB
+// db is the GORM database handle used throughout the backend.
+//
+// Note: github.com/glebarez/sqlite registers the "sqlite" database/sql
+// driver. Do not import modernc.org/sqlite (even as a blank import) here or
+// in any other file: registering the same driver twice panics at init.
+var db *gorm.DB
 
 func initDatabase() {
 	var err error
@@ -228,45 +231,64 @@ func initDatabase() {
 	// NOTE(hieu): change this variable to true to initialize the db cleanly during schema change, fresh install, etc. there is probably better way to do this than directly changing the source code. but for our dev env, it's probably fine. for production stuff, we might need a more elaborate migration scheme specifically for this purpose
 
 	// NOTE(hieu): the database should only be *initialized* once. if you already have a db, set `clean_init` to false
-	clean_init := false
+	clean_init := false 
 	db_name := "/data/main.db"
 
 	if clean_init {
 		log.Println("Begin initializing database")
-		os.Remove(db_name)
+		for _, suffix := range []string{"", "-wal", "-shm"} {
+			os.Remove(db_name + suffix)
+		}
+	}
 
-		// Open creates a database connection.
-		// "sqlite" specifies which database driver we're using.
-		db, err = sql.Open("sqlite", db_name)
+	// Create the *sql.DB first so the pool settings (and, for :memory: tests,
+	// the single connection) apply before GORM probes the SQLite version.
+	sqlDB, err := sql.Open("sqlite", db_name)
+	if err != nil {
+		log.Fatal("Failed to open database:", err)
+	}
+	sqlDB.SetMaxOpenConns(1)
+	sqlDB.SetMaxIdleConns(1)
+
+	db, err = gorm.Open(sqlite.Dialector{Conn: sqlDB}, &gorm.Config{
+		Logger: logger.New(
+			log.New(os.Stdout, "", log.LstdFlags),
+			logger.Config{
+				SlowThreshold:             200 * time.Millisecond,
+				LogLevel:                  logger.Warn,
+				IgnoreRecordNotFoundError: true,
+			},
+		),
+		SkipDefaultTransaction: true,
+	})
+	if err != nil {
+		log.Fatal("Failed to open database:", err)
+	}
+
+	if clean_init {
+		err = db.Transaction(func(tx *gorm.DB) error {
+			for _, q := range create_queries {
+				if err := tx.Exec(q).Error; err != nil {
+					log.Printf("statement: %s", q)
+					return err
+				}
+			}
+			for _, q := range insert_queries {
+				if err := tx.Exec(q).Error; err != nil {
+					log.Printf("statement: %s", q)
+					return err
+				}
+			}
+			for _, q := range views {
+				if err := tx.Exec(q).Error; err != nil {
+					log.Printf("statement: %s", q)
+					return err
+				}
+			}
+			return nil
+		})
 		if err != nil {
-			log.Fatal("Failed to open database:", err)
-		}
-
-		for i := 0; i < len(create_queries); i++ {
-			_, err = db.Exec(create_queries[i])
-			if err != nil {
-				log.Fatal("statement: ", create_queries[i], err)
-			}
-		}
-
-		for i := 0; i < len(insert_queries); i++ {
-			_, err = db.Exec(insert_queries[i])
-			if err != nil {
-				log.Fatal("statement: ", insert_queries[i], err)
-			}
-		}
-
-		for i := 0; i < len(views); i++ {
-			_, err = db.Exec(views[i])
-			if err != nil {
-				log.Fatal("statement: ", views[i], err)
-			}
-		}
-
-	} else {
-		db, err = sql.Open("sqlite", db_name)
-		if err != nil {
-			log.Fatal("Failed to open database:", err)
+			log.Fatal("Failed to initialize database:", err)
 		}
 	}
 

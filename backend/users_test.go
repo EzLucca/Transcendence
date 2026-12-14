@@ -1,7 +1,6 @@
 package main
 
 import (
-	"database/sql"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -15,17 +14,9 @@ import (
 func TestCreateDuplicateUsers(t *testing.T) {
 	//1.ARRANGE set up database and request
 
-	testDb, err := sql.Open("sqlite", ":memory:")
-	if err != nil {
-		t.Fatal(err)
-	}
+	setupTestDB(t)
 
-	db = testDb
-	defer db.Close()
-
-	_, err = db.Exec(create_queries[users])
-
-	if err != nil {
+	if err := db.Exec(create_queries[users]).Error; err != nil {
 		t.Fatal(err)
 	}
 
@@ -39,7 +30,7 @@ func TestCreateDuplicateUsers(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	_, err = db.Exec(
+	if err := db.Exec(
 		"INSERT INTO users (username, email, first_name, last_name, dob, password_hash) VALUES (?, ?, ?, ?, ?, ?)",
 		"test",
 		"test@slekrj.com",
@@ -47,8 +38,7 @@ func TestCreateDuplicateUsers(t *testing.T) {
 		"testlastname",
 		"testdob",
 		string(passwordHash),
-	)
-	if err != nil {
+	).Error; err != nil {
 		t.Fatal(err)
 	}
 
@@ -104,15 +94,9 @@ func TestCreateDuplicateUsers(t *testing.T) {
 }
 
 func TestCreateUserStoresPasswordHash(t *testing.T) {
-	testDb, err := sql.Open("sqlite", ":memory:")
-	if err != nil {
-		t.Fatal(err)
-	}
+	setupTestDB(t)
 
-	db = testDb
-	defer db.Close()
-
-	if _, err := db.Exec(create_queries[users]); err != nil {
+	if err := db.Exec(create_queries[users]).Error; err != nil {
 		t.Fatal(err)
 	}
 
@@ -137,11 +121,10 @@ func TestCreateUserStoresPasswordHash(t *testing.T) {
 
 	// Check that the saved hash matches the submitted password.
 	var storedHash string
-	err = db.QueryRow(
+	if err := db.Raw(
 		"SELECT password_hash FROM users WHERE email = ?",
 		"alice@example.com",
-	).Scan(&storedHash)
-	if err != nil {
+	).Row().Scan(&storedHash); err != nil {
 		t.Fatal(err)
 	}
 
@@ -186,15 +169,9 @@ func TestCreateUserRejectsInvalidPasswords(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			testDb, err := sql.Open("sqlite", ":memory:")
-			if err != nil {
-				t.Fatal(err)
-			}
+			setupTestDB(t)
 
-			db = testDb
-			defer db.Close()
-
-			if _, err := db.Exec(create_queries[users]); err != nil {
+			if err := db.Exec(create_queries[users]).Error; err != nil {
 				t.Fatal(err)
 			}
 
@@ -235,7 +212,7 @@ func TestCreateUserRejectsInvalidPasswords(t *testing.T) {
 
 			// Rejected requests must not create a user.
 			var count int
-			if err := db.QueryRow("SELECT COUNT(*) FROM users").Scan(&count); err != nil {
+			if err := db.Raw("SELECT COUNT(*) FROM users").Row().Scan(&count); err != nil {
 				t.Fatal(err)
 			}
 			if count != 0 {
@@ -247,18 +224,9 @@ func TestCreateUserRejectsInvalidPasswords(t *testing.T) {
 
 func TestGetUser(t *testing.T) {
 	// 1. ARRANGE — in-memory DB, users table, one known row
-	testDb, err := sql.Open("sqlite", ":memory:")
-	if err != nil {
-		t.Fatal(err)
-	}
-	// An in-memory SQLite database lives inside a single connection.
-	// Pin the pool to one connection so every query sees the same data.
-	testDb.SetMaxOpenConns(1)
+	setupTestDB(t)
 
-	db = testDb
-	defer db.Close()
-
-	if _, err = db.Exec(create_queries[users]); err != nil {
+	if err := db.Exec(create_queries[users]).Error; err != nil {
 		t.Fatal(err)
 	}
 
@@ -271,11 +239,11 @@ func TestGetUser(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err = db.Exec(
+	if err := db.Exec(
 		`INSERT INTO users (id, username, email, first_name, last_name, dob, password_hash)
 		 VALUES (1, 'jsmith', 'john.smith@example.com', 'John', 'Smith', '1992-03-14', ?)`,
 		string(passwordHash),
-	); err != nil {
+	).Error; err != nil {
 		t.Fatal(err)
 	}
 
@@ -362,27 +330,21 @@ func TestGetUser(t *testing.T) {
 }
 
 func TestDeleteUser(t *testing.T) {
-	testDb, err := sql.Open("sqlite", ":memory:")
-	if err != nil {
-		t.Fatal(err)
-	}
-	testDb.SetMaxOpenConns(1) // in-memory DB lives in one connection
-	db = testDb
-	defer db.Close()
+	setupTestDB(t)
 
-	if _, err = db.Exec(create_queries[users]); err != nil {
+	if err := db.Exec(create_queries[users]).Error; err != nil {
 		t.Fatal(err)
 	}
 	passwordHash, err := bcrypt.GenerateFromPassword([]byte("TestPassword123!"), bcrypt.MinCost)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err = db.Exec(
+	if err := db.Exec(
 		`INSERT INTO users (id, username, email, first_name, last_name, dob, password_hash) VALUES
 		(1, 'jsmith', 'john.smith@example.com', 'John', 'Smith', '1992-03-14', ?),
 		(2, 'ajones', 'alice.jones@example.com', 'Alice', 'Jones', '1992-12-24', ?)`,
 		string(passwordHash), string(passwordHash),
-	); err != nil {
+	).Error; err != nil {
 		t.Fatal(err)
 	}
 
@@ -425,7 +387,7 @@ func TestDeleteUser(t *testing.T) {
 
 	// The row is really gone from the DB...
 	var count int
-	if err := db.QueryRow("SELECT COUNT(*) FROM users WHERE id = 1").Scan(&count); err != nil {
+	if err := db.Raw("SELECT COUNT(*) FROM users WHERE id = 1").Row().Scan(&count); err != nil {
 		t.Fatal(err)
 	}
 	if count != 0 {

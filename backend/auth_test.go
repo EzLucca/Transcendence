@@ -2,7 +2,6 @@ package main
 
 import (
 	"crypto/sha256"
-	"database/sql"
 	"encoding/hex"
 	"encoding/json"
 	"net/http"
@@ -19,22 +18,10 @@ import (
 func setupLoginTest(t *testing.T) *gin.Engine {
 	t.Helper()
 
-	testDB, err := sql.Open("sqlite", ":memory:")
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	testDB.SetMaxOpenConns(1)
-
-	previousDB := db
-	db = testDB
-	t.Cleanup(func() {
-		testDB.Close()
-		db = previousDB
-	})
+	setupTestDB(t)
 
 	for _, query := range create_queries {
-		if _, err := db.Exec(query); err != nil {
+		if err := db.Exec(query).Error; err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -48,7 +35,7 @@ func setupLoginTest(t *testing.T) *gin.Engine {
 		t.Fatal(err)
 	}
 
-	_, err = db.Exec(
+	if err := db.Exec(
 		"INSERT INTO users (id, username, email, first_name, last_name, dob, password_hash) VALUES (?, ?, ?, ?, ?, ?, ?)",
 		1,
 		"alice",
@@ -57,8 +44,7 @@ func setupLoginTest(t *testing.T) *gin.Engine {
 		"zhang",
 		"2001-01-10",
 		string(hash),
-	)
-	if err != nil {
+	).Error; err != nil {
 		t.Fatal(err)
 	}
 
@@ -136,10 +122,10 @@ func TestLoginCreatesSession(t *testing.T) {
 
 	var userID int
 	var expiresAt int64
-	err := db.QueryRow(
+	err := db.Raw(
 		"SELECT user_id, expires_at FROM auth_sessions WHERE token_hash = ?",
 		hashText,
-	).Scan(&userID, &expiresAt)
+	).Row().Scan(&userID, &expiresAt)
 	if err != nil {
 		t.Fatalf("failed to find the saved login: %v", err)
 	}
@@ -169,11 +155,10 @@ func TestLoginCreatesSession(t *testing.T) {
 	}
 
 	var passwordHash string
-	err = db.QueryRow(
+	if err := db.Raw(
 		"SELECT password_hash FROM users WHERE id = ?",
 		1,
-	).Scan(&passwordHash)
-	if err != nil {
+	).Row().Scan(&passwordHash); err != nil {
 		t.Fatal(err)
 	}
 
@@ -280,9 +265,9 @@ func TestLoginRejectsInvalidRequests(t *testing.T) {
 
 			// Failed login must not create a database login.
 			var count int
-			if err := db.QueryRow(
+			if err := db.Raw(
 				"SELECT COUNT(*) FROM auth_sessions",
-			).Scan(&count); err != nil {
+			).Row().Scan(&count); err != nil {
 				t.Fatal(err)
 			}
 
@@ -335,13 +320,12 @@ func TestGetCurrentUser(t *testing.T) {
 				hash := sha256.Sum256([]byte(test.token))
 				hashText := hex.EncodeToString(hash[:])
 
-				_, err := db.Exec(
+				if err := db.Exec(
 					"INSERT INTO auth_sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)",
 					hashText,
 					1,
 					time.Now().Add(test.lifetime).Unix(),
-				)
-				if err != nil {
+				).Error; err != nil {
 					t.Fatal(err)
 				}
 			}
