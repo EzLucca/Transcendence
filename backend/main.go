@@ -10,7 +10,12 @@ import (
 
 func main() {
 	initDatabase()
-	defer db.Close()
+
+	sqlDB, err := db.DB()
+	if err != nil {
+		log.Fatal("Failed to get database handle:", err)
+	}
+	defer sqlDB.Close()
 
 	// Create a Gin router with default middleware.
 	// gin.Default() includes logging and panic recovery.

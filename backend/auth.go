@@ -3,7 +3,6 @@ package main
 import (
 	"crypto/rand"
 	"crypto/sha256"
-	"database/sql"
 	"encoding/hex"
 	"errors"
 	"net/http"
@@ -11,6 +10,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"golang.org/x/crypto/bcrypt"
+	"gorm.io/gorm"
 )
 
 type LoginRequest struct {
@@ -33,17 +33,13 @@ func handleLogin(ctx *gin.Context) {
 
 	// --- Find the user ---
 
-	var user User
-	var passwordHash string
+	var user UserRecord
 
 	// Find the account and read its password hash.
-	err := db.QueryRow(
-		"SELECT id, username, email, password_hash, first_name, last_name, dob FROM users WHERE email = ?",
-		request.Email,
-	).Scan(&user.ID, &user.Username, &user.Email, &passwordHash, &user.FirstName, &user.LastName, &user.DOB)
+	err := db.Where("email = ?", request.Email).Take(&user).Error
 
 	// Reject an email that doesn't belong to an account.
-	if errors.Is(err, sql.ErrNoRows) {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		ctx.JSON(http.StatusUnauthorized, gin.H{
 			"error": "Invalid email or password",
 		})
@@ -62,7 +58,7 @@ func handleLogin(ctx *gin.Context) {
 
 	// Check the submitted password against the stored hash.
 	if err := bcrypt.CompareHashAndPassword(
-		[]byte(passwordHash),
+		[]byte(user.PasswordHash),
 		[]byte(request.Password),
 	); err != nil {
 		ctx.JSON(http.StatusUnauthorized, gin.H{
@@ -94,13 +90,11 @@ func handleLogin(ctx *gin.Context) {
 	// Keep this login valid for 2 hours.
 	expiresAt := time.Now().Add(2 * time.Hour)
 
-	_, err = db.Exec(
-		"INSERT INTO auth_sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)",
-		tokenHashText,
-		user.ID,
-		expiresAt.Unix(),
-	)
-	if err != nil {
+	if err := db.Create(&AuthSession{
+		TokenHash: tokenHashText,
+		UserID:    user.ID,
+		ExpiresAt: expiresAt.Unix(),
+	}).Error; err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to log in",
 		})
@@ -142,11 +136,8 @@ func handleLogout(ctx *gin.Context) {
 		tokenHash := sha256.Sum256([]byte(token))
 		tokenHashText := hex.EncodeToString(tokenHash[:])
 
-		_, err := db.Exec(
-			"DELETE FROM auth_sessions WHERE token_hash = ?",
-			tokenHashText,
-		)
-		if err != nil {
+		if err := db.Where("token_hash = ?", tokenHashText).
+			Delete(&AuthSession{}).Error; err != nil {
 			ctx.JSON(http.StatusInternalServerError, gin.H{
 				"error": "Failed to log out",
 			})
@@ -189,15 +180,12 @@ func requireAuth(ctx *gin.Context) {
 	tokenHash := sha256.Sum256([]byte(token))
 	tokenHashText := hex.EncodeToString(tokenHash[:])
 
-	var userID int
-	err = db.QueryRow(
-		"SELECT user_id FROM auth_sessions WHERE token_hash = ? AND expires_at > ?",
-		tokenHashText,
-		time.Now().Unix(),
-	).Scan(&userID)
+	var authSession AuthSession
+	err = db.Where("token_hash = ? AND expires_at > ?", tokenHashText, time.Now().Unix()).
+		Take(&authSession).Error
 
 	// Reject tokens that don't exist or have expired.
-	if errors.Is(err, sql.ErrNoRows) {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		ctx.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
 			"error": "Please log in",
 		})
@@ -214,7 +202,7 @@ func requireAuth(ctx *gin.Context) {
 	// --- Continue as the logged-in user ---
 
 	// Make the user ID available to the next handler.
-	ctx.Set("user_id", userID)
+	ctx.Set("user_id", authSession.UserID)
 	ctx.Next()
 }
 
@@ -223,13 +211,13 @@ func handleCurrentUser(ctx *gin.Context) {
 	userID := ctx.GetInt("user_id")
 
 	var user User
-	err := db.QueryRow(
-		"SELECT id, username, email, first_name, last_name, dob FROM users WHERE id = ?",
-		userID,
-	).Scan(&user.ID, &user.Username, &user.Email, &user.FirstName, &user.LastName, &user.DOB)
+	err := db.Table("users").
+		Select("id", "username", "email", "first_name", "last_name", "dob").
+		Where("id = ?", userID).
+		Take(&user).Error
 
 	// The account may have been deleted since the login was created.
-	if errors.Is(err, sql.ErrNoRows) {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		ctx.JSON(http.StatusUnauthorized, gin.H{
 			"error": "Please log in",
 		})
