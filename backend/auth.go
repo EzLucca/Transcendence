@@ -33,10 +33,10 @@ func handleLogin(ctx *gin.Context) {
 
 	// --- Find the user ---
 
-	var record UserRecord
+	var user UserRecord
 
 	// Find the account and read its password hash.
-	err := db.Where("email = ?", request.Email).Take(&record).Error
+	err := db.Where("email = ?", request.Email).Take(&user).Error
 
 	// Reject an email that doesn't belong to an account.
 	if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -58,7 +58,7 @@ func handleLogin(ctx *gin.Context) {
 
 	// Check the submitted password against the stored hash.
 	if err := bcrypt.CompareHashAndPassword(
-		[]byte(record.PasswordHash),
+		[]byte(user.PasswordHash),
 		[]byte(request.Password),
 	); err != nil {
 		ctx.JSON(http.StatusUnauthorized, gin.H{
@@ -92,7 +92,7 @@ func handleLogin(ctx *gin.Context) {
 
 	if err := db.Create(&AuthSession{
 		TokenHash: tokenHashText,
-		UserID:    record.ID,
+		UserID:    user.ID,
 		ExpiresAt: expiresAt.Unix(),
 	}).Error; err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{
@@ -118,12 +118,12 @@ func handleLogin(ctx *gin.Context) {
 
 	// Let the frontend update its logged-in state.
 	ctx.JSON(http.StatusOK, gin.H{
-		"id":        record.ID,
-		"username":  record.Username,
-		"email":     record.Email,
-		"firstname": record.FirstName,
-		"lastname":  record.LastName,
-		"dob":       record.DOB,
+		"id":        user.ID,
+		"username":  user.Username,
+		"email":     user.Email,
+		"firstname": user.FirstName,
+		"lastname":  user.LastName,
+		"dob":       user.DOB,
 	})
 }
 

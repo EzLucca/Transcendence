@@ -231,7 +231,7 @@ func initDatabase() {
 	// NOTE(hieu): change this variable to true to initialize the db cleanly during schema change, fresh install, etc. there is probably better way to do this than directly changing the source code. but for our dev env, it's probably fine. for production stuff, we might need a more elaborate migration scheme specifically for this purpose
 
 	// NOTE(hieu): the database should only be *initialized* once. if you already have a db, set `clean_init` to false
-	clean_init := false 
+	clean_init := false
 	db_name := "/data/main.db"
 
 	if clean_init {
