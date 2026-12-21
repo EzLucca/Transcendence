@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import Button from "../../components/ui/Button";
 import { areasByCity, type City } from "./locations";
-import { fetchSports, type SportOption } from "./onboardingApi";
+import { fetchSports, type SportOption, type AvailabilitySlot } from "./onboardingApi";
 import LocationStep from "./steps/LocationStep";
 import SportsStep from "./steps/SportsStep";
+import TimesStep from "./steps/TimesStep";
 import LevelGoalsStep, {
   type Level,
   type Goal,
@@ -14,12 +15,14 @@ const steps = ["Location", "Sports", "Level and goals", "Times"];
 const headings = [
   "Where do you train?",
   "What sports do you play?",
-  "What is your level and goal?"
+  "What is your level and goal?",
+  "When are you available?"
 ];
 const descriptions = [
   "Choose your city and area to find people nearby.",
   "Choose one or more sports.",
-  "Choose a level and goals for each sport. Beginners start with Learn."
+  "Choose a level and goals for each sport. Beginners start with Learn.",
+  "Select the times you are usually free each week. Choose at least one slot."
 ];
 
 function OnboardingForm() {
@@ -30,6 +33,7 @@ function OnboardingForm() {
   const [selectedSports, setSelectedSports] = useState<number[]>([]);
   // An object keyed by sport ID, holding each sport's level and goals. It starts empty.
   const [sportPreferences, setSportPreferences] = useState<Record<number, SportPreferences>>({});
+  const [availability, setAvailability] = useState<AvailabilitySlot[]>([]);
 
   // Sports data and request status
   const [sports, setSports] = useState<SportOption[]>([]);
@@ -71,9 +75,16 @@ function OnboardingForm() {
   // Require a successful load and at least one selection.
   const sportsAreValid = !sportsLoading && !sportsError && selectedSports.length > 0;
 
-  // Only Location and Sports can advance for now; Times has not been added yet.
+  // Each selected sport needs a level and at least one goal.
+  const preferencesAreValid = selectedSports.every((sportId) => {
+    const preference = sportPreferences[sportId];
+    return preference && preference.level !== "" && preference.goals.length > 0;
+  });
+
   const canContinue =
-    (currentStep === 0 && locationIsValid) || (currentStep === 1 && sportsAreValid);
+    (currentStep === 0 && locationIsValid) ||
+    (currentStep === 1 && sportsAreValid) ||
+    (currentStep === 2 && preferencesAreValid);
 
   // Select or deselect a sport
   function toggleSport(sportId: number) {
@@ -136,6 +147,24 @@ function OnboardingForm() {
       updatedPreferences[sportId] = updatedPreference;
 
       return updatedPreferences;
+    });
+  }
+
+  // Select or deselect a day/time pair in the weekly grid.
+  function toggleAvailabilitySlot(dayId: number, timeSlotId: number) {
+    setAvailability((previousSlots) => {
+      const alreadySelected = previousSlots.some(
+        (slot) => slot.day_id === dayId && slot.time_slot_id === timeSlotId
+      );
+
+      if (alreadySelected) {
+        // Keep pairs where either the day or the time is different.
+        return previousSlots.filter(
+          (slot) => slot.day_id !== dayId || slot.time_slot_id !== timeSlotId
+        );
+      }
+
+      return [...previousSlots, { day_id: dayId, time_slot_id: timeSlotId }];
     });
   }
 
@@ -212,13 +241,18 @@ function OnboardingForm() {
         />
       )}
 
+      {/* Step 4: Times */}
+      {currentStep === 3 && (
+        <TimesStep availability={availability} onToggleAvailabilitySlot={toggleAvailabilitySlot} />
+      )}
+
       {/* Navigation buttons */}
       <div className="flex justify-between gap-3">
         <Button disabled={currentStep === 0} onClick={() => setCurrentStep(currentStep - 1)}>
           Back
         </Button>
         <Button type="submit" className="bg-highlight" disabled={!canContinue}>
-          Continue
+          {currentStep === 3 ? "Start exploring" : "Continue"}
         </Button>
       </div>
     </form>

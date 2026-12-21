@@ -28,6 +28,7 @@ func main() {
 	})
 
 	router.GET("/api/sports", getSports)
+	router.GET("/api/availability-options", getAvailabilityOptions)
 	router.GET("/api/users", getUsers)
 	router.POST("/api/users", handleRegistration)
 	router.POST("/api/auth/login", handleLogin)
