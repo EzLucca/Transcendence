@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Button from "../../components/ui/Button";
 import { areasByCity, type City } from "./locations";
+import { fetchSports, type SportOption } from "./onboardingApi";
 
 const steps = ["Location", "Sports", "Level and goals", "Times"];
 
@@ -8,9 +9,48 @@ function OnboardingForm() {
   const [currentStep, setCurrentStep] = useState(0);
   const [city, setCity] = useState<City | "">("");
   const [area, setArea] = useState("");
+  const [selectedSports, setSelectedSports] = useState<number[]>([]);
+  const [sports, setSports] = useState<SportOption[]>([]);
+  const [sportsLoading, setSportsLoading] = useState(true);
+  const [sportsError, setSportsError] = useState("");
+  const [sportsRetry, setSportsRetry] = useState(0);
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadSports() {
+      setSportsLoading(true);
+      setSportsError("");
+
+      try {
+        const data = await fetchSports();
+        if (!ignore) setSports(data);
+      } catch {
+        if (!ignore) setSportsError("Could not load sports. Please try again.");
+      } finally {
+        if (!ignore) setSportsLoading(false);
+      }
+    }
+
+    loadSports();
+
+    return () => {
+      ignore = true;
+    };
+  }, [sportsRetry]);
 
   const availableAreas = city ? areasByCity[city] : [];
   const locationIsValid = city !== "" && availableAreas.includes(area);
+
+  function toggleSport(sportId: number) {
+    setSelectedSports((previousSports) => {
+      if (previousSports.includes(sportId)) {
+        return previousSports.filter((id) => id !== sportId);
+      }
+
+      return [...previousSports, sportId];
+    });
+  }
 
   return (
     <form
@@ -47,10 +87,11 @@ function OnboardingForm() {
         <p className="mt-3">
           {currentStep === 0
             ? "Choose your city and area to find people nearby."
-            : "Sports selection will be added next."}
+            : "Choose one or more sports."}
         </p>
       </div>
 
+      {/* Step 1: Location */}
       {currentStep === 0 && (
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="grid gap-2">
@@ -96,6 +137,46 @@ function OnboardingForm() {
           </label>
         </div>
       )}
+
+      {/* End of Step 1: Location */}
+
+      {/* Step 2: Sports */}
+      {currentStep === 1 && (
+        <fieldset className="space-y-3">
+          <legend className="label-text">Sports</legend>
+
+          {sportsLoading && <p role="status">Loading sports…</p>}
+          {sportsError && (
+            <div className="space-y-3">
+              <p role="alert" className="text-error">
+                {sportsError}
+              </p>
+              <Button onClick={() => setSportsRetry(sportsRetry + 1)}>Retry</Button>
+            </div>
+          )}
+          {!sportsLoading && !sportsError && sports.length === 0 && (
+            <p>No sports are available yet.</p>
+          )}
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            {sports.map((sport) => (
+              <label key={sport.id} className="flex min-h-11 items-center gap-3">
+                <input
+                  type="checkbox"
+                  name="sports"
+                  value={sport.id}
+                  checked={selectedSports.includes(sport.id)}
+                  onChange={() => toggleSport(sport.id)}
+                  className="focus-ring h-5 w-5"
+                />
+                <span>{sport.name}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
+      {/* End of Step 2: Sports */}
 
       <div className="flex justify-between gap-3">
         <Button disabled={currentStep === 0} onClick={() => setCurrentStep(0)}>
