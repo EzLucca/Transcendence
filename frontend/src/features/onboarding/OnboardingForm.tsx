@@ -4,8 +4,23 @@ import { areasByCity, type City } from "./locations";
 import { fetchSports, type SportOption } from "./onboardingApi";
 import LocationStep from "./steps/LocationStep";
 import SportsStep from "./steps/SportsStep";
+import LevelGoalsStep, {
+  type Level,
+  type Goal,
+  type SportPreferences
+} from "./steps/LevelGoalsStep";
 
 const steps = ["Location", "Sports", "Level and goals", "Times"];
+const headings = [
+  "Where do you train?",
+  "What sports do you play?",
+  "What is your level and goal?"
+];
+const descriptions = [
+  "Choose your city and area to find people nearby.",
+  "Choose one or more sports.",
+  "Choose a level and goals for each sport. Beginners start with Learn."
+];
 
 function OnboardingForm() {
   // Current step and form selections
@@ -13,6 +28,8 @@ function OnboardingForm() {
   const [city, setCity] = useState<City | "">("");
   const [area, setArea] = useState("");
   const [selectedSports, setSelectedSports] = useState<number[]>([]);
+  // An object keyed by sport ID, holding each sport's level and goals. It starts empty.
+  const [sportPreferences, setSportPreferences] = useState<Record<number, SportPreferences>>({});
 
   // Sports data and request status
   const [sports, setSports] = useState<SportOption[]>([]);
@@ -22,6 +39,7 @@ function OnboardingForm() {
 
   // Load sports on mount and retry
   useEffect(() => {
+    // Cleanup marks this request's result as outdated, so it cannot update state.
     let ignore = false;
 
     async function loadSports() {
@@ -49,6 +67,14 @@ function OnboardingForm() {
   const availableAreas = city ? areasByCity[city] : [];
   const locationIsValid = city !== "" && availableAreas.includes(area);
 
+  // Sports validation
+  // Require a successful load and at least one selection.
+  const sportsAreValid = !sportsLoading && !sportsError && selectedSports.length > 0;
+
+  // Only Location and Sports can advance for now; Times has not been added yet.
+  const canContinue =
+    (currentStep === 0 && locationIsValid) || (currentStep === 1 && sportsAreValid);
+
   // Select or deselect a sport
   function toggleSport(sportId: number) {
     setSelectedSports((previousSports) => {
@@ -60,6 +86,59 @@ function OnboardingForm() {
     });
   }
 
+  // Keep goals valid when a sport's level changes
+  function changeLevel(sportId: number, level: Level) {
+    setSportPreferences((previousPreferences) => {
+      const currentPreference = previousPreferences[sportId];
+      let updatedGoals: Goal[] = [];
+
+      if (level === "beginner") {
+        updatedGoals = ["learn"];
+      } else if (level === "intermediate" || level === "advanced") {
+        if (currentPreference) {
+          updatedGoals = currentPreference.goals.filter((goal) => goal !== "learn");
+        }
+      }
+
+      const updatedPreference: SportPreferences = {
+        level: level,
+        goals: updatedGoals
+      };
+
+      // Copy the state object before replacing this sport's entry.
+      const updatedPreferences = { ...previousPreferences };
+      updatedPreferences[sportId] = updatedPreference;
+
+      return updatedPreferences;
+    });
+  }
+
+  // Select or deselect a goal for an intermediate or advanced sport
+  function toggleGoal(sportId: number, goal: Goal) {
+    setSportPreferences((previousPreferences) => {
+      const currentPreference = previousPreferences[sportId];
+
+      const currentGoals = currentPreference.goals;
+      let updatedGoals: Goal[];
+
+      if (currentGoals.includes(goal)) {
+        updatedGoals = currentGoals.filter((selectedGoal) => selectedGoal !== goal);
+      } else {
+        updatedGoals = [...currentGoals, goal];
+      }
+
+      const updatedPreference: SportPreferences = {
+        level: currentPreference.level,
+        goals: updatedGoals
+      };
+
+      const updatedPreferences = { ...previousPreferences };
+      updatedPreferences[sportId] = updatedPreference;
+
+      return updatedPreferences;
+    });
+  }
+
   // Form and step navigation
   return (
     <form
@@ -67,8 +146,8 @@ function OnboardingForm() {
       className="space-y-8"
       onSubmit={(event) => {
         event.preventDefault();
-        if (currentStep === 0 && locationIsValid) {
-          setCurrentStep(1);
+        if (canContinue) {
+          setCurrentStep(currentStep + 1);
         }
       }}
     >
@@ -93,13 +172,9 @@ function OnboardingForm() {
           Set up your profile · Step {currentStep + 1} of {steps.length}
         </p>
         <h1 id="onboarding-heading" className="section-title">
-          {currentStep === 0 ? "Where do you train?" : "What sports do you play?"}
+          {headings[currentStep]}
         </h1>
-        <p className="mt-3">
-          {currentStep === 0
-            ? "Choose your city and area to find people nearby."
-            : "Choose one or more sports."}
-        </p>
+        <p className="mt-3">{descriptions[currentStep]}</p>
       </div>
 
       {/* Step 1: Location */}
@@ -127,16 +202,22 @@ function OnboardingForm() {
         />
       )}
 
+      {/* Step 3: Level and goals */}
+      {currentStep === 2 && (
+        <LevelGoalsStep
+          sports={sports.filter((sport) => selectedSports.includes(sport.id))}
+          preferences={sportPreferences}
+          onLevelChange={changeLevel}
+          onToggleGoal={toggleGoal}
+        />
+      )}
+
       {/* Navigation buttons */}
       <div className="flex justify-between gap-3">
-        <Button disabled={currentStep === 0} onClick={() => setCurrentStep(0)}>
+        <Button disabled={currentStep === 0} onClick={() => setCurrentStep(currentStep - 1)}>
           Back
         </Button>
-        <Button
-          type="submit"
-          className="bg-highlight"
-          disabled={currentStep !== 0 || !locationIsValid}
-        >
+        <Button type="submit" className="bg-highlight" disabled={!canContinue}>
           Continue
         </Button>
       </div>
