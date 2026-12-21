@@ -2,19 +2,25 @@ import { useEffect, useState } from "react";
 import Button from "../../components/ui/Button";
 import { areasByCity, type City } from "./locations";
 import { fetchSports, type SportOption } from "./onboardingApi";
+import LocationStep from "./steps/LocationStep";
+import SportsStep from "./steps/SportsStep";
 
 const steps = ["Location", "Sports", "Level and goals", "Times"];
 
 function OnboardingForm() {
+  // Current step and form selections
   const [currentStep, setCurrentStep] = useState(0);
   const [city, setCity] = useState<City | "">("");
   const [area, setArea] = useState("");
   const [selectedSports, setSelectedSports] = useState<number[]>([]);
+
+  // Sports data and request status
   const [sports, setSports] = useState<SportOption[]>([]);
   const [sportsLoading, setSportsLoading] = useState(true);
   const [sportsError, setSportsError] = useState("");
   const [sportsRetry, setSportsRetry] = useState(0);
 
+  // Load sports on mount and retry
   useEffect(() => {
     let ignore = false;
 
@@ -39,9 +45,11 @@ function OnboardingForm() {
     };
   }, [sportsRetry]);
 
+  // Location validation
   const availableAreas = city ? areasByCity[city] : [];
   const locationIsValid = city !== "" && availableAreas.includes(area);
 
+  // Select or deselect a sport
   function toggleSport(sportId: number) {
     setSelectedSports((previousSports) => {
       if (previousSports.includes(sportId)) {
@@ -52,6 +60,7 @@ function OnboardingForm() {
     });
   }
 
+  // Form and step navigation
   return (
     <form
       aria-labelledby="onboarding-heading"
@@ -63,6 +72,7 @@ function OnboardingForm() {
         }
       }}
     >
+      {/* Progress indicator */}
       <ol aria-label="Onboarding progress" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {steps.map((label, index) => (
           <li
@@ -77,6 +87,7 @@ function OnboardingForm() {
         ))}
       </ol>
 
+      {/* Current step heading and instructions */}
       <div>
         <p className="label-text mb-3">
           Set up your profile · Step {currentStep + 1} of {steps.length}
@@ -93,91 +104,30 @@ function OnboardingForm() {
 
       {/* Step 1: Location */}
       {currentStep === 0 && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="grid gap-2">
-            <span className="label-text">City</span>
-
-            <select
-              name="city"
-              className="field-input focus-ring min-h-11 px-3"
-              value={city}
-              onChange={(event) => {
-                setCity(event.target.value as City | "");
-                setArea("");
-              }}
-              required
-            >
-              <option value="">Choose your city</option>
-              {Object.keys(areasByCity).map((cityName) => (
-                <option key={cityName} value={cityName}>
-                  {cityName}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="grid gap-2">
-            <span className="label-text">Area</span>
-
-            <select
-              name="area"
-              className="field-input focus-ring min-h-11 px-3"
-              value={area}
-              onChange={(event) => setArea(event.target.value)}
-              disabled={!city}
-              required
-            >
-              <option value="">{city ? "Choose your area" : "Choose a city first"}</option>
-              {availableAreas.map((areaName) => (
-                <option key={areaName} value={areaName}>
-                  {areaName}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <LocationStep
+          city={city}
+          area={area}
+          onCityChange={(city) => {
+            setCity(city);
+            setArea("");
+          }}
+          onAreaChange={setArea}
+        />
       )}
-
-      {/* End of Step 1: Location */}
 
       {/* Step 2: Sports */}
       {currentStep === 1 && (
-        <fieldset className="space-y-3">
-          <legend className="label-text">Sports</legend>
-
-          {sportsLoading && <p role="status">Loading sports…</p>}
-          {sportsError && (
-            <div className="space-y-3">
-              <p role="alert" className="text-error">
-                {sportsError}
-              </p>
-              <Button onClick={() => setSportsRetry(sportsRetry + 1)}>Retry</Button>
-            </div>
-          )}
-          {!sportsLoading && !sportsError && sports.length === 0 && (
-            <p>No sports are available yet.</p>
-          )}
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            {sports.map((sport) => (
-              <label key={sport.id} className="flex min-h-11 items-center gap-3">
-                <input
-                  type="checkbox"
-                  name="sports"
-                  value={sport.id}
-                  checked={selectedSports.includes(sport.id)}
-                  onChange={() => toggleSport(sport.id)}
-                  className="focus-ring h-5 w-5"
-                />
-                <span>{sport.name}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <SportsStep
+          sports={sports}
+          selectedSports={selectedSports}
+          loading={sportsLoading}
+          error={sportsError}
+          onToggleSport={toggleSport}
+          onRetry={() => setSportsRetry(sportsRetry + 1)}
+        />
       )}
 
-      {/* End of Step 2: Sports */}
-
+      {/* Navigation buttons */}
       <div className="flex justify-between gap-3">
         <Button disabled={currentStep === 0} onClick={() => setCurrentStep(0)}>
           Back
