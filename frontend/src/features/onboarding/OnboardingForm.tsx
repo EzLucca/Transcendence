@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import Button from "../../components/ui/Button";
-import { areasByCity, type City } from "./locations";
 import { fetchSports, type SportOption, type AvailabilitySlot } from "./onboardingApi";
 import LocationStep from "./steps/LocationStep";
 import SportsStep from "./steps/SportsStep";
@@ -28,8 +27,9 @@ const descriptions = [
 function OnboardingForm() {
   // Current step and form selections
   const [currentStep, setCurrentStep] = useState(0);
-  const [city, setCity] = useState<City | "">("");
-  const [area, setArea] = useState("");
+  // Store database IDs. Zero means no city or area has been selected yet.
+  const [cityId, setCityId] = useState(0);
+  const [areaId, setAreaId] = useState(0);
   const [selectedSports, setSelectedSports] = useState<number[]>([]);
   // An object keyed by sport ID, holding each sport's level and goals. It starts empty.
   const [sportPreferences, setSportPreferences] = useState<Record<number, SportPreferences>>({});
@@ -68,8 +68,7 @@ function OnboardingForm() {
   }, [sportsRetry]);
 
   // Location validation
-  const availableAreas = city ? areasByCity[city] : [];
-  const locationIsValid = city !== "" && availableAreas.includes(area);
+  const locationIsValid = cityId !== 0 && areaId !== 0;
 
   // Sports validation
   // Require a successful load and at least one selection.
@@ -209,13 +208,13 @@ function OnboardingForm() {
       {/* Step 1: Location */}
       {currentStep === 0 && (
         <LocationStep
-          city={city}
-          area={area}
-          onCityChange={(city) => {
-            setCity(city);
-            setArea("");
+          cityId={cityId}
+          areaId={areaId}
+          onCityChange={(cityId) => {
+            setCityId(cityId);
+            setAreaId(0);
           }}
-          onAreaChange={setArea}
+          onAreaChange={setAreaId}
         />
       )}
 

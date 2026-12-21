@@ -3,6 +3,22 @@ export type SportOption = {
   name: string;
 };
 
+export type LocationOptions = {
+  cities: { id: number; name: string }[];
+  areas: { id: number; city_id: number; name: string }[];
+};
+
+// Fetch city and area options from the backend.
+export async function fetchLocations(): Promise<LocationOptions> {
+  const response = await fetch("/api/locations");
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch locations");
+  }
+
+  return response.json();
+}
+
 export type AvailabilityOptions = {
   days: { id: number; name: string }[];
   time_slots: { id: number; start_time: string; end_time: string }[];
