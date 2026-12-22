@@ -15,6 +15,7 @@ function NavigationBar() {
   const [logoutError, setLogoutError] = useState("");
 
   const { user, loading, logout } = useAuth();
+  const needsOnboarding = user !== null && !user.onboarding_completed;
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -73,41 +74,50 @@ function NavigationBar() {
 
   return (
     <>
-      {popup && <NavigationPopup popup={popup} onClose={() => setPopup(null)} />}
+      {popup && !needsOnboarding && (
+        <NavigationPopup popup={popup} onClose={() => setPopup(null)} />
+      )}
 
       <nav
         aria-label="Main navigation"
         className="sticky top-0 z-50 border-b border-border bg-content-bg px-4 py-3 lg:px-10"
       >
-        <Button
-          className="md:hidden border-0!"
-          onClick={() => setOpen(!open)}
-          aria-label={open ? "Close navigation" : "Open navigation"}
-          aria-expanded={open}
-        >
-          <img className="size-6" src={open ? closeIcon : menuIcon} alt="" aria-hidden="true" />
-        </Button>
+        {!needsOnboarding && (
+          <Button
+            className="md:hidden border-0!"
+            onClick={() => setOpen(!open)}
+            aria-label={open ? "Close navigation" : "Open navigation"}
+            aria-expanded={open}
+          >
+            <img className="size-6" src={open ? closeIcon : menuIcon} alt="" aria-hidden="true" />
+          </Button>
+        )}
 
         <div
           className={`
-          ${open ? "flex" : "hidden"}
+          ${needsOnboarding || open ? "flex" : "hidden"}
           mt-3 flex-col gap-2
           md:mt-0 md:flex md:flex-row md:justify-center
         `}
         >
-          {tabs.map((tab) => (
-            <Button
-              key={tab}
-              className={`w-full border-transparent md:w-auto ${activeTab === tab ? "underline decoration-highlight decoration-4 underline-offset-8" : ""}`}
-              onClick={() => handleTabClick(tab)}
-              aria-current={
-                activeTab === tab && tab !== "Create" && tab !== "Messages" ? "page" : undefined
-              }
-              aria-label={tab}
-            >
-              {tab}
-            </Button>
-          ))}
+          {/* During onboarding, keep Log out available and hide the app tabs. */}
+          {needsOnboarding ? (
+            <p className="label-text self-center">Complete your profile</p>
+          ) : (
+            tabs.map((tab) => (
+              <Button
+                key={tab}
+                className={`w-full border-transparent md:w-auto ${activeTab === tab ? "underline decoration-highlight decoration-4 underline-offset-8" : ""}`}
+                onClick={() => handleTabClick(tab)}
+                aria-current={
+                  activeTab === tab && tab !== "Create" && tab !== "Messages" ? "page" : undefined
+                }
+                aria-label={tab}
+              >
+                {tab}
+              </Button>
+            ))
+          )}
           {user ? (
             <Button
               className="w-full md:w-auto"

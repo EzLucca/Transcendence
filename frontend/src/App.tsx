@@ -4,22 +4,25 @@ import Profile from "./pages/Profile";
 import Onboarding from "./pages/Onboarding";
 import NavigationBar from "./components/layout/NavigationBar";
 import Footer from "./components/layout/Footer";
+import OnboardingGuard from "./features/onboarding/OnboardingGuard";
 
 function App() {
   return (
     <BrowserRouter>
-      <div className="body-text flex flex-col min-h-screen bg-page-bg">
-        <NavigationBar />
+      <OnboardingGuard>
+        <div className="body-text flex flex-col min-h-screen bg-page-bg">
+          <NavigationBar />
 
-        <main className="flex-1">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/onboarding" element={<Onboarding />} />
-          </Routes>
-        </main>
-        <Footer />
-      </div>
+          <main className="flex-1">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/onboarding" element={<Onboarding />} />
+            </Routes>
+          </main>
+          <Footer />
+        </div>
+      </OnboardingGuard>
     </BrowserRouter>
   );
 }
