@@ -29,6 +29,28 @@ export type AvailabilitySlot = {
   time_slot_id: number;
 };
 
+// JSON payload expected by POST /api/onboarding.
+export type OnboardingData = {
+  city_id: number;
+  area_id: number;
+  sports: { sport_id: number; level: string; goals: string[] }[];
+  availability: AvailabilitySlot[];
+};
+
+// Submit all steps together. The login cookie identifies the user.
+export async function saveOnboarding(data: OnboardingData): Promise<void> {
+  const response = await fetch("/api/onboarding", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+
+  if (!response.ok) {
+    const result = await response.json();
+    throw new Error(result.error || "Could not save onboarding. Please try again.");
+  }
+}
+
 export async function fetchAvailabilityOptions(): Promise<AvailabilityOptions> {
   const response = await fetch("/api/availability-options");
 

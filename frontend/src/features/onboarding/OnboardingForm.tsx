@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import Button from "../../components/ui/Button";
-import { fetchSports, type SportOption, type AvailabilitySlot } from "./onboardingApi";
+import { useAuth } from "../users/AuthProvider";
+import {
+  fetchSports,
+  saveOnboarding,
+  type SportOption,
+  type AvailabilitySlot
+} from "./onboardingApi";
 import LocationStep from "./steps/LocationStep";
 import SportsStep from "./steps/SportsStep";
 import TimesStep from "./steps/TimesStep";
@@ -25,6 +33,9 @@ const descriptions = [
 ];
 
 function OnboardingForm() {
+  const navigate = useNavigate();
+  const { user, loading: checkingLogin, markOnboardingComplete } = useAuth();
+
   // Current step and form selections
   const [currentStep, setCurrentStep] = useState(0);
   // Store database IDs. Zero means no city or area has been selected yet.
@@ -34,6 +45,10 @@ function OnboardingForm() {
   // An object keyed by sport ID, holding each sport's level and goals. It starts empty.
   const [sportPreferences, setSportPreferences] = useState<Record<number, SportPreferences>>({});
   const [availability, setAvailability] = useState<AvailabilitySlot[]>([]);
+
+  // Final submission status
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   // Sports data and request status
   const [sports, setSports] = useState<SportOption[]>([]);
@@ -84,6 +99,19 @@ function OnboardingForm() {
     (currentStep === 0 && locationIsValid) ||
     (currentStep === 1 && sportsAreValid) ||
     (currentStep === 2 && preferencesAreValid);
+
+  // Final submission requires a signed-in user and all four steps filled in.
+  const canSave =
+    !checkingLogin &&
+    user !== null &&
+    locationIsValid &&
+    sportsAreValid &&
+    preferencesAreValid &&
+    availability.length > 0;
+
+  let submitLabel = "Continue";
+  if (currentStep === 3) submitLabel = "Start exploring";
+  if (saving) submitLabel = "Saving…";
 
   // Select or deselect a sport
   function toggleSport(sportId: number) {
@@ -167,93 +195,148 @@ function OnboardingForm() {
     });
   }
 
+  // Advance through the steps, or save the complete form from Times.
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving) return;
+
+    if (currentStep < 3) {
+      if (canContinue) setCurrentStep(currentStep + 1);
+      return;
+    }
+
+    if (!canSave) return;
+
+    setSaving(true);
+    setSaveError("");
+
+    try {
+      // Send preferences for selected sports only, leaving out any deselected sports.
+      const selectedSportData = selectedSports.map((sportId) => {
+        const preference = sportPreferences[sportId];
+        return {
+          sport_id: sportId,
+          level: preference.level,
+          goals: preference.goals
+        };
+      });
+
+      await saveOnboarding({
+        city_id: cityId,
+        area_id: areaId,
+        sports: selectedSportData,
+        availability: availability
+      });
+
+      // Update the shared user and replace onboarding in browser history after success.
+      markOnboardingComplete();
+      navigate("/", { replace: true });
+    } catch (error) {
+      setSaveError(
+        error instanceof Error ? error.message : "Could not save onboarding. Please try again."
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
   // Form and step navigation
   return (
-    <form
-      aria-labelledby="onboarding-heading"
-      className="space-y-8"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (canContinue) {
-          setCurrentStep(currentStep + 1);
-        }
-      }}
-    >
-      {/* Progress indicator */}
-      <ol aria-label="Onboarding progress" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {steps.map((label, index) => (
-          <li
-            key={label}
-            aria-current={index === currentStep ? "step" : undefined}
-            className={`border-t-4 pt-2 ${index === currentStep ? "border-main-text" : "border-main-text/20"}`}
+    <form aria-labelledby="onboarding-heading" className="space-y-8" onSubmit={handleSubmit}>
+      {/* Disable all form controls while the save request is in progress. */}
+      <fieldset disabled={saving} className="min-w-0 space-y-8">
+        {/* Progress indicator */}
+        <ol aria-label="Onboarding progress" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {steps.map((label, index) => (
+            <li
+              key={label}
+              aria-current={index === currentStep ? "step" : undefined}
+              className={`border-t-4 pt-2 ${index === currentStep ? "border-main-text" : "border-main-text/20"}`}
+            >
+              <span className="label-text">
+                {index + 1}. {label}
+              </span>
+            </li>
+          ))}
+        </ol>
+
+        {/* Current step heading and instructions */}
+        <div>
+          <p className="label-text mb-3">
+            Set up your profile · Step {currentStep + 1} of {steps.length}
+          </p>
+          <h1 id="onboarding-heading" className="section-title">
+            {headings[currentStep]}
+          </h1>
+          <p className="mt-3">{descriptions[currentStep]}</p>
+        </div>
+
+        {/* Step 1: Location */}
+        {currentStep === 0 && (
+          <LocationStep
+            cityId={cityId}
+            areaId={areaId}
+            onCityChange={(cityId) => {
+              setCityId(cityId);
+              setAreaId(0);
+            }}
+            onAreaChange={setAreaId}
+          />
+        )}
+
+        {/* Step 2: Sports */}
+        {currentStep === 1 && (
+          <SportsStep
+            sports={sports}
+            selectedSports={selectedSports}
+            loading={sportsLoading}
+            error={sportsError}
+            onToggleSport={toggleSport}
+            onRetry={() => setSportsRetry(sportsRetry + 1)}
+          />
+        )}
+
+        {/* Step 3: Level and goals */}
+        {currentStep === 2 && (
+          <LevelGoalsStep
+            sports={sports.filter((sport) => selectedSports.includes(sport.id))}
+            preferences={sportPreferences}
+            onLevelChange={changeLevel}
+            onToggleGoal={toggleGoal}
+          />
+        )}
+
+        {/* Step 4: Times */}
+        {currentStep === 3 && (
+          <TimesStep
+            availability={availability}
+            onToggleAvailabilitySlot={toggleAvailabilitySlot}
+          />
+        )}
+
+        {/* Save feedback */}
+        {saveError && (
+          <p role="alert" className="text-error">
+            {saveError}
+          </p>
+        )}
+        {currentStep === 3 && !checkingLogin && !user && (
+          <p role="alert">Please log in to save your profile.</p>
+        )}
+        {/* Navigation buttons */}
+        <div className="flex justify-between gap-3">
+          <Button disabled={currentStep === 0} onClick={() => setCurrentStep(currentStep - 1)}>
+            Back
+          </Button>
+          <Button
+            type="submit"
+            className="bg-highlight"
+            disabled={currentStep === 3 ? !canSave : !canContinue}
           >
-            <span className="label-text">
-              {index + 1}. {label}
-            </span>
-          </li>
-        ))}
-      </ol>
-
-      {/* Current step heading and instructions */}
-      <div>
-        <p className="label-text mb-3">
-          Set up your profile · Step {currentStep + 1} of {steps.length}
-        </p>
-        <h1 id="onboarding-heading" className="section-title">
-          {headings[currentStep]}
-        </h1>
-        <p className="mt-3">{descriptions[currentStep]}</p>
-      </div>
-
-      {/* Step 1: Location */}
-      {currentStep === 0 && (
-        <LocationStep
-          cityId={cityId}
-          areaId={areaId}
-          onCityChange={(cityId) => {
-            setCityId(cityId);
-            setAreaId(0);
-          }}
-          onAreaChange={setAreaId}
-        />
-      )}
-
-      {/* Step 2: Sports */}
-      {currentStep === 1 && (
-        <SportsStep
-          sports={sports}
-          selectedSports={selectedSports}
-          loading={sportsLoading}
-          error={sportsError}
-          onToggleSport={toggleSport}
-          onRetry={() => setSportsRetry(sportsRetry + 1)}
-        />
-      )}
-
-      {/* Step 3: Level and goals */}
-      {currentStep === 2 && (
-        <LevelGoalsStep
-          sports={sports.filter((sport) => selectedSports.includes(sport.id))}
-          preferences={sportPreferences}
-          onLevelChange={changeLevel}
-          onToggleGoal={toggleGoal}
-        />
-      )}
-
-      {/* Step 4: Times */}
-      {currentStep === 3 && (
-        <TimesStep availability={availability} onToggleAvailabilitySlot={toggleAvailabilitySlot} />
-      )}
-
-      {/* Navigation buttons */}
-      <div className="flex justify-between gap-3">
-        <Button disabled={currentStep === 0} onClick={() => setCurrentStep(currentStep - 1)}>
-          Back
-        </Button>
-        <Button type="submit" className="bg-highlight" disabled={!canContinue}>
-          {currentStep === 3 ? "Start exploring" : "Continue"}
-        </Button>
-      </div>
+            {submitLabel}
+          </Button>
+        </div>
+      </fieldset>
     </form>
   );
 }

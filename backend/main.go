@@ -35,6 +35,7 @@ func main() {
 	router.POST("/api/auth/login", handleLogin)
 	router.POST("/api/auth/logout", handleLogout)
 	router.GET("/api/auth/me", requireAuth, handleCurrentUser)
+	router.POST("/api/onboarding", requireAuth, handleSaveOnboarding)
 	router.GET("/api/users/:id", getUser)
 	router.GET("/api/user_sport/:id", getUserSport)
 	router.GET("/api/user_availability/:id", getUserAvailability)
