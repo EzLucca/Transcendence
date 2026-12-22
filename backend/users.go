@@ -1,9 +1,7 @@
 package main
 
 import (
-	"database/sql"
 	"errors"
-	"golang.org/x/crypto/bcrypt"
 	"log"
 	"net/http"
 	"net/mail"
@@ -12,7 +10,8 @@ import (
 	"unicode"
 
 	"github.com/gin-gonic/gin"
-	sqlite "modernc.org/sqlite"
+	"golang.org/x/crypto/bcrypt"
+	"gorm.io/gorm"
 )
 
 // User holds user information we can return to the frontend.
@@ -25,21 +24,6 @@ type User struct {
 	DOB       string `json:"dob"        binding:"required"`
 }
 
-type User_Availability struct {
-	ID           int    `json:"user_id"`
-	Username     string `json:"user_name" binding:"required"`
-	DayOfTheWeek string `json:"day" binding:"required"`
-	SlotID       int    `json:"slot_id" binding:"required"`
-	StartTime    string `json:"start_time" binding:"required"`
-	EndTime      string `json:"end_time" binding:"required"`
-}
-
-type User_Sport struct {
-	ID        int    `json:"user_id"`
-	Username  string `json:"user_name" binding:"required"`
-	SportName string `json:"sport_name" binding:"required"`
-}
-
 // CreateUserRequest holds the same fields, plus the password submitted during signup.
 type CreateUserRequest struct {
 	User
@@ -50,43 +34,12 @@ type CreateUserRequest struct {
 // response: Used to construct the HTTP response.
 // request: Pointer containing information about the incoming request.
 func getUsers(ctx *gin.Context) {
-	rows, err := db.Query(
-		"SELECT id, username, email FROM users",
-	)
-	if err != nil {
+	users := []User{}
+	if err := db.Model(&UserRecord{}).
+		Select("id", "username", "email").
+		Scan(&users).Error; err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to get users",
-		})
-		return
-	}
-
-	defer rows.Close()
-
-	users := []User{}
-
-	for rows.Next() {
-		var user User
-
-		err := rows.Scan(
-			&user.ID,
-			&user.Username,
-			&user.Email,
-		)
-		if err != nil {
-			ctx.JSON(http.StatusInternalServerError, gin.H{
-				"error": "Failed to read user",
-			})
-			return
-		}
-
-		users = append(users, user)
-	}
-
-	err = rows.Err()
-
-	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Failed to read user",
 		})
 		return
 	}
@@ -210,52 +163,40 @@ func handleRegistration(ctx *gin.Context) {
 		return
 	}
 
-	result, err := db.Exec(
-		"INSERT INTO users (username, email, first_name, last_name, dob, password_hash) VALUES (?, ?, ?, ?, ?, ?)",
-		user.Username,
-		user.Email,
-		user.FirstName,
-		user.LastName,
-		user.DOB,
-		string(passwordHash),
-	)
+	record := UserRecord{
+		Username:     user.Username,
+		FirstName:    user.FirstName,
+		LastName:     user.LastName,
+		DOB:          user.DOB,
+		Email:        user.Email,
+		PasswordHash: string(passwordHash),
+	}
 
-	if err != nil {
-		var sqliteErr *sqlite.Error
-		// errors.As checks whether err is or contains, a *sqlite.Error
-		if errors.As(err, &sqliteErr) {
-			var errText string = sqliteErr.Error()
-			if strings.Contains(errText, "users.username (2067)") {
-				ctx.JSON(http.StatusConflict, gin.H{"error": "Username already exists"})
-			} else if strings.Contains(errText, "users.email (2067)") {
-				ctx.JSON(http.StatusConflict, gin.H{"error": "Email already exists"})
-			} else {
-				log.Printf("err: %v", err)
+	if err := db.Create(&record).Error; err != nil {
+		msg := err.Error()
+		switch {
+		case strings.Contains(msg, "users.username"):
+			ctx.JSON(http.StatusConflict, gin.H{"error": "Username already exists"})
+		case strings.Contains(msg, "users.email"):
+			ctx.JSON(http.StatusConflict, gin.H{"error": "Email already exists"})
+		default:
+			log.Printf("err: %v", err)
+			if strings.Contains(msg, "constraint failed") {
 				ctx.JSON(http.StatusInternalServerError, gin.H{"error": "sqlite error"})
+			} else {
+				ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create user"})
 			}
-			return
 		}
-		// failed for reason other than sqlite error
-		log.Printf("err: %v", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Failed to create user",
-		})
 		return
 	}
 
-	id, err := result.LastInsertId()
-	if err != nil {
-		log.Printf("err: %v", err)
-		id = -1
-	}
-
 	ctx.JSON(http.StatusCreated, gin.H{
-		"id":        id,
-		"username":  user.Username,
-		"email":     user.Email,
-		"firstname": user.FirstName,
-		"lastname":  user.LastName,
-		"dob":       user.DOB,
+		"id":        record.ID,
+		"username":  record.Username,
+		"email":     record.Email,
+		"firstname": record.FirstName,
+		"lastname":  record.LastName,
+		"dob":       record.DOB,
 	})
 }
 
@@ -267,13 +208,12 @@ func getUser(ctx *gin.Context) {
 	}
 
 	var user User
-	err = db.QueryRow(
-		"SELECT id, username, email, first_name, last_name, dob FROM users WHERE id = ?",
-		id,
-	).Scan(&user.ID, &user.Username, &user.Email,
-		&user.FirstName, &user.LastName, &user.DOB)
+	err = db.Table("users").
+		Select("id", "username", "email", "first_name", "last_name", "dob").
+		Where("id = ?", id).
+		Take(&user).Error
 
-	if errors.Is(err, sql.ErrNoRows) {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		ctx.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
 		return
 	}
@@ -287,40 +227,22 @@ func getUser(ctx *gin.Context) {
 }
 
 func getUserAvailability(ctx *gin.Context) {
-	id, err := strconv.Atoi(ctx.Param("id"))
-	user_availability := []User_Availability{}
-	rows, err := db.Query(
-		"select * FROM user_availability_view WHERE user_id = ?",
-		id,
-	)
-	defer rows.Close()
+	id, _ := strconv.Atoi(ctx.Param("id")) // current behavior: invalid IDs become 0 -> 404
 
-	for rows.Next() {
-		var row User_Availability
-		err := rows.Scan(&row.ID, &row.Username, &row.DayOfTheWeek, &row.SlotID, &row.StartTime, &row.EndTime)
-
-		if err != nil {
-			ctx.JSON(http.StatusInternalServerError, gin.H{
-				"error": "Failed to read row",
-			})
-		}
-		user_availability = append(user_availability, row)
-	}
-
-	err = rows.Err()
-	if err != nil {
+	rows := []UserAvailabilityView{}
+	if err := db.Where("user_id = ?", id).Find(&rows).Error; err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to read user_availability",
 		})
 		return
 	}
 
-	if len(user_availability) == 0 {
+	if len(rows) == 0 {
 		ctx.JSON(http.StatusNotFound, gin.H{"message": "No result found"})
 		return
 	}
 
-	ctx.JSON(http.StatusOK, user_availability)
+	ctx.JSON(http.StatusOK, rows)
 }
 
 func getUserSport(ctx *gin.Context) {
@@ -330,38 +252,20 @@ func getUserSport(ctx *gin.Context) {
 		return
 	}
 
-	user_sport := []User_Sport{}
-	rows, err := db.Query(
-		"select * FROM user_sport_view WHERE user_id = ?",
-		id,
-	)
-	defer rows.Close()
-
-	for rows.Next() {
-		var row User_Sport
-		err := rows.Scan(&row.ID, &row.Username, &row.SportName)
-		if err != nil {
-			ctx.JSON(http.StatusInternalServerError, gin.H{
-				"error": "Failed to read row",
-			})
-		}
-		user_sport = append(user_sport, row)
-	}
-
-	err = rows.Err()
-	if err != nil {
+	rows := []UserSportView{}
+	if err := db.Where("user_id = ?", id).Find(&rows).Error; err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to read user_availability",
 		})
 		return
 	}
 
-	if len(user_sport) == 0 {
+	if len(rows) == 0 {
 		ctx.JSON(http.StatusNotFound, gin.H{"message": "No result found"})
 		return
 	}
 
-	ctx.JSON(http.StatusOK, user_sport)
+	ctx.JSON(http.StatusOK, rows)
 }
 
 func deleteUser(ctx *gin.Context) {
@@ -373,23 +277,15 @@ func deleteUser(ctx *gin.Context) {
 	}
 
 	// Execute the delete of the requested id
-	result, err := db.Exec("DELETE FROM users WHERE id = ?", id)
-
-	if err != nil {
-		log.Printf("err: %v", err)
+	res := db.Delete(&UserRecord{}, id)
+	if res.Error != nil {
+		log.Printf("err: %v", res.Error)
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to delete user"})
 		return
 	}
 
 	// RowsAffected returns how many rows were deleted. If 0 was deleted means that no user found
-	rows, err := result.RowsAffected()
-	if err != nil {
-		log.Printf("err: %v", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to delete user"})
-		return
-	}
-
-	if rows == 0 {
+	if res.RowsAffected == 0 {
 		ctx.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
 		return
 	}
