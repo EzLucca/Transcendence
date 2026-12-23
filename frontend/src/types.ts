@@ -6,6 +6,7 @@ export interface User {
   username: string;
   email: string;
   dob: string;
+  onboarding_completed: boolean;
 }
 
 export type ChatMessage = {

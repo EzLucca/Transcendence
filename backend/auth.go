@@ -118,12 +118,13 @@ func handleLogin(ctx *gin.Context) {
 
 	// Let the frontend update its logged-in state.
 	ctx.JSON(http.StatusOK, gin.H{
-		"id":        user.ID,
-		"username":  user.Username,
-		"email":     user.Email,
-		"firstname": user.FirstName,
-		"lastname":  user.LastName,
-		"dob":       user.DOB,
+		"id":                   user.ID,
+		"username":             user.Username,
+		"email":                user.Email,
+		"firstname":            user.FirstName,
+		"lastname":             user.LastName,
+		"dob":                  user.DOB,
+		"onboarding_completed": user.OnboardingCompleted,
 	})
 }
 
@@ -210,9 +211,9 @@ func requireAuth(ctx *gin.Context) {
 func handleCurrentUser(ctx *gin.Context) {
 	userID := ctx.GetInt("user_id")
 
-	var user User
+	var user UserRecord
 	err := db.Table("users").
-		Select("id", "username", "email", "first_name", "last_name", "dob").
+		Select("id", "username", "email", "first_name", "last_name", "dob", "onboarding_completed").
 		Where("id = ?", userID).
 		Take(&user).Error
 
@@ -232,11 +233,12 @@ func handleCurrentUser(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{
-		"id":        user.ID,
-		"username":  user.Username,
-		"email":     user.Email,
-		"firstname": user.FirstName,
-		"lastname":  user.LastName,
-		"dob":       user.DOB,
+		"id":                   user.ID,
+		"username":             user.Username,
+		"email":                user.Email,
+		"firstname":            user.FirstName,
+		"lastname":             user.LastName,
+		"dob":                  user.DOB,
+		"onboarding_completed": user.OnboardingCompleted,
 	})
 }

@@ -7,26 +7,45 @@ package main
 // TableName override, no json/binding tags, no created_at.
 
 type UserRecord struct {
-	ID           int    `gorm:"column:id;primaryKey"`
-	Username     string `gorm:"column:username"`
-	FirstName    string `gorm:"column:first_name"`
-	LastName     string `gorm:"column:last_name"`
-	DOB          string `gorm:"column:dob"`
-	Email        string `gorm:"column:email"`
-	PasswordHash string `gorm:"column:password_hash"`
+	ID                  int    `gorm:"column:id;primaryKey"`
+	Username            string `gorm:"column:username"`
+	FirstName           string `gorm:"column:first_name"`
+	LastName            string `gorm:"column:last_name"`
+	DOB                 string `gorm:"column:dob"`
+	Email               string `gorm:"column:email"`
+	PasswordHash        string `gorm:"column:password_hash"`
+	AreaID              *int   `gorm:"column:area_id"`
+	OnboardingCompleted bool   `gorm:"column:onboarding_completed"`
 }
 
 func (UserRecord) TableName() string { return "users" }
 
 type Sport struct {
-	ID   int    `gorm:"column:id;primaryKey"`
-	Name string `gorm:"column:name"`
+	ID   int    `gorm:"column:id;primaryKey" json:"id"`
+	Name string `gorm:"column:name" json:"name"`
+}
+
+type City struct {
+	ID   int    `gorm:"column:id;primaryKey" json:"id"`
+	Name string `gorm:"column:name" json:"name"`
+}
+
+type Area struct {
+	ID     int    `gorm:"column:id;primaryKey" json:"id"`
+	CityID int    `gorm:"column:city_id" json:"city_id"`
+	Name   string `gorm:"column:name" json:"name"`
 }
 
 type UserSport struct {
-	ID      int `gorm:"column:id;primaryKey"`
-	SportID int `gorm:"column:sport_id"`
-	UserID  int `gorm:"column:user_id"`
+	ID      int    `gorm:"column:id;primaryKey"`
+	SportID int    `gorm:"column:sport_id"`
+	UserID  int    `gorm:"column:user_id"`
+	Level   string `gorm:"column:level"`
+}
+
+type UserSportGoal struct {
+	UserSportID int    `gorm:"column:user_sport_id;primaryKey;autoIncrement:false"`
+	Goal        string `gorm:"column:goal;primaryKey"`
 }
 
 type Friendship struct {
@@ -50,16 +69,16 @@ type Availability struct {
 func (Availability) TableName() string { return "availability" }
 
 type DayOfTheWeek struct {
-	ID  int    `gorm:"column:id;primaryKey"`
-	Day string `gorm:"column:day"`
+	ID  int    `gorm:"column:id;primaryKey" json:"id"`
+	Day string `gorm:"column:day" json:"name"`
 }
 
 func (DayOfTheWeek) TableName() string { return "day_of_the_week" }
 
 type TimeSlot struct {
-	ID        int    `gorm:"column:id;primaryKey"`
-	StartTime string `gorm:"column:start_time"`
-	EndTime   string `gorm:"column:end_time"`
+	ID        int    `gorm:"column:id;primaryKey" json:"id"`
+	StartTime string `gorm:"column:start_time" json:"start_time"`
+	EndTime   string `gorm:"column:end_time" json:"end_time"`
 }
 
 func (TimeSlot) TableName() string { return "time_slot" }

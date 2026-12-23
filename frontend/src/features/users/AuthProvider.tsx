@@ -10,6 +10,7 @@ type AuthContextValue = {
   error: string;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  markOnboardingComplete: () => void;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -68,8 +69,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setError("");
   };
 
+  // Update the shared user only after the backend confirms the save succeeded.
+  const markOnboardingComplete = () => {
+    setUser((currentUser) => {
+      if (!currentUser) return null;
+      return { ...currentUser, onboarding_completed: true };
+    });
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, error, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, error, login, logout, markOnboardingComplete }}>
       {children}
     </AuthContext.Provider>
   );
