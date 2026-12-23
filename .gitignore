@@ -31,3 +31,4 @@ coverage
 /backend/myapp
 /main.db
 /main.db-journal
+/frontend/Session.vim
