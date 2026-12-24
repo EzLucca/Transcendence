@@ -13,11 +13,12 @@ type Client struct {
 	hub *Hub
 	conn *websocket.Conn
 	inbox chan []byte
-	client_id int // NOTE(hieu): map to user_id
+	id int // NOTE(hieu): map to user_id
 }
 
 type Hub struct {
 	clients map[int]*Client
+	// rooms map[int][]*Client
 	broadcast chan []byte
 	register chan *Client
 	unregister chan *Client
@@ -63,7 +64,7 @@ func (client *Client) readPump() {
 	}
 }
 
-func serveWebsocket(hub *Hub, ctx *gin.Context) {
+func handleChat(hub *Hub, ctx *gin.Context) {
 	userid := ctx.GetInt("user_id")
 	if client := hub.clients[userid]; client != nil {
 		log.Println("client already connected: ", userid)
@@ -77,7 +78,7 @@ func serveWebsocket(hub *Hub, ctx *gin.Context) {
 		return
 	}
 
-	client := &Client{hub: hub, conn: conn, inbox: make(chan []byte, 256), client_id: userid}
+	client := &Client{hub: hub, conn: conn, inbox: make(chan []byte, 256), id: userid}
 	client.hub.register <-client
 
 	go client.writePump()
@@ -88,12 +89,12 @@ func (hub *Hub) run() {
 	for {
 		select {
 		case client := <-hub.register:
-			hub.clients[client.client_id] = client
-			log.Println("client register: ", client.client_id)
+			hub.clients[client.id] = client
+			log.Println("client register: ", client.id)
 		case client := <-hub.unregister:
-			if _, ok := hub.clients[client.client_id]; ok {
-				log.Println("unregister client", client.client_id)
-				delete(hub.clients, client.client_id)
+			if _, ok := hub.clients[client.id]; ok {
+				log.Println("unregister client", client.id)
+				delete(hub.clients, client.id)
 				close(client.inbox)
 			}
 		case message := <-hub.broadcast:
@@ -104,7 +105,7 @@ func (hub *Hub) run() {
 				default:
 					close(client.inbox)
 					delete(hub.clients, id)
-					log.Println("close client", client.client_id)
+					log.Println("close client", client.id)
 				}
 			}
 		}
@@ -151,7 +152,7 @@ func main() {
 	}
 
 	go hub.run()
-	router.GET("/ws", requireAuth, func(ctx *gin.Context) {serveWebsocket(hub, ctx)})
+	router.GET("/ws", requireAuth, func(ctx *gin.Context) {handleChat(hub, ctx)})
 
 	fmt.Println("Server running on :8080")
 	log.Println(router.Run(":8080"))
