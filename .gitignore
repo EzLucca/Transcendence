@@ -32,3 +32,4 @@ coverage
 /main.db
 /main.db-journal
 /frontend/Session.vim
+/backend/Session.vim

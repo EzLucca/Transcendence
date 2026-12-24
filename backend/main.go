@@ -13,10 +13,11 @@ type Client struct {
 	hub *Hub
 	conn *websocket.Conn
 	inbox chan []byte
+	client_id int // NOTE(hieu): map to user_id
 }
 
 type Hub struct {
-	clients map[*Client]bool
+	clients map[int]*Client
 	broadcast chan []byte
 	register chan *Client
 	unregister chan *Client
@@ -38,35 +39,45 @@ func (client *Client) writePump() {
 			if !ok {
 				return
 			}
-			writer, err := client.conn.NextWriter(websocket.TextMessage)
-			log.Println("writePump websocket message: ", message)
-			if err != nil {
+			if err := client.conn.WriteMessage(websocket.TextMessage, message); err != nil {
 				return
 			}
-			writer.Write(message)
 		}
 	}
 }
 
 // NOTE(hieu): read what the client is sending to the websocket and broadcast it to the hub
 func (client *Client) readPump() {
+	defer func() {
+		client.hub.unregister <- client
+		client.conn.Close()
+	}()
+
 	for {
 		_, message, err := client.conn.ReadMessage()
 		if err != nil {
+			log.Println("cannot read message")
 			break
 		}
-		log.Println("readPump websocket message: ", message)
 		client.hub.broadcast <- message
 	}
 }
 
 func serveWebsocket(hub *Hub, ctx *gin.Context) {
+	userid := ctx.GetInt("user_id")
+	if client := hub.clients[userid]; client != nil {
+		log.Println("client already connected: ", userid)
+		ctx.AbortWithStatus(http.StatusUnauthorized)
+		return
+	}
+
 	conn, err := upgrader.Upgrade(ctx.Writer, ctx.Request, nil)
 	if err != nil {
 		log.Println("failed to upgrade")
 		return
 	}
-	client := &Client{hub: hub, conn: conn, inbox: make(chan []byte, 256)}
+
+	client := &Client{hub: hub, conn: conn, inbox: make(chan []byte, 256), client_id: userid}
 	client.hub.register <-client
 
 	go client.writePump()
@@ -77,19 +88,23 @@ func (hub *Hub) run() {
 	for {
 		select {
 		case client := <-hub.register:
-			hub.clients[client] = true
+			hub.clients[client.client_id] = client
+			log.Println("client register: ", client.client_id)
 		case client := <-hub.unregister:
-			if _, ok := hub.clients[client]; ok {
-				delete(hub.clients, client)
+			if _, ok := hub.clients[client.client_id]; ok {
+				log.Println("unregister client", client.client_id)
+				delete(hub.clients, client.client_id)
 				close(client.inbox)
 			}
 		case message := <-hub.broadcast:
-			for client := range hub.clients {
+			for id, client := range hub.clients {
 				select {
 				case client.inbox <-message:
+					log.Println(string(message))
 				default:
 					close(client.inbox)
-					delete(hub.clients, client)
+					delete(hub.clients, id)
+					log.Println("close client", client.client_id)
 				}
 			}
 		}
@@ -97,6 +112,7 @@ func (hub *Hub) run() {
 }
 
 func main() {
+	log.SetFlags(log.LstdFlags | log.Lshortfile)
 	initDatabase()
 
 	sqlDB, err := db.DB()
@@ -128,15 +144,14 @@ func main() {
 	router.DELETE("/api/users/:id", deleteUser)
 
 	hub := &Hub{
-		clients: make(map[*Client]bool),
+		clients: make(map[int]*Client),
 		broadcast: make(chan []byte),
 		register: make(chan *Client),
 		unregister: make(chan *Client),
 	}
 
 	go hub.run()
-	// test using: websocat ws://localhost:8080/ws
-	router.GET("/ws", func(ctx *gin.Context) {serveWebsocket(hub, ctx)})
+	router.GET("/ws", requireAuth, func(ctx *gin.Context) {serveWebsocket(hub, ctx)})
 
 	fmt.Println("Server running on :8080")
 	log.Println(router.Run(":8080"))
