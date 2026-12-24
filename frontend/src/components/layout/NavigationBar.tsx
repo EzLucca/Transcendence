@@ -6,7 +6,7 @@ import menuIcon from "../../assets/icons/menuIcon.svg";
 import closeIcon from "../../assets/icons/closeIcon.svg";
 import { useAuth } from "../../features/users/AuthProvider";
 
-type Tab = "Home" | "Discover" | "Create" | "Messages" | "Profile" | "Login";
+type Tab = "Home" | "Discover" | "Create" | "Messages" | "Profile" | "Login" | "Chat";
 
 function NavigationBar() {
   const [popup, setPopup] = useState<"Create" | "Messages" | "Login" | null>(null);
@@ -22,6 +22,7 @@ function NavigationBar() {
 
   let activeTab: Tab = "Home";
   if (location.pathname === "/profile") activeTab = "Profile";
+  if (location.pathname === "/chat") activeTab = "Chat";
   if (location.hash === "#discover") activeTab = "Discover";
   if (popup) activeTab = popup;
 
@@ -48,6 +49,12 @@ function NavigationBar() {
       return;
     }
 
+		if (tab === "Chat") {
+			setPopup(null);
+			navigate("/chat")
+			return
+		}
+
     setPopup(null);
     navigate("/profile");
   };
@@ -70,7 +77,7 @@ function NavigationBar() {
     }
   };
 
-  const tabs = ["Home", "Discover", "Create", "Messages", "Profile"] as const;
+  const tabs = ["Home", "Discover", "Create", "Messages", "Profile", "Chat"] as const;
 
   return (
     <>

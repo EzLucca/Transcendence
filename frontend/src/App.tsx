@@ -5,6 +5,7 @@ import Onboarding from "./pages/Onboarding";
 import NavigationBar from "./components/layout/NavigationBar";
 import Footer from "./components/layout/Footer";
 import OnboardingGuard from "./features/onboarding/OnboardingGuard";
+import Chat from "./Chat"
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
               <Route path="/" element={<Home />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/onboarding" element={<Onboarding />} />
+              <Route path="/chat" element={<Chat />} />
             </Routes>
           </main>
           <Footer />
