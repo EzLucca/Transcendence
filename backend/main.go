@@ -1,38 +1,97 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
+	"strconv"
+	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/websocket"
 )
 
+type Friend struct {
+	ID       int    `json:"id"`
+	Username string `json:"username"`
+}
+
 type Client struct {
-	hub *Hub
-	conn *websocket.Conn
+	hub   *Hub
+	conn  *websocket.Conn
 	inbox chan []byte
-	id int // NOTE(hieu): map to user_id
+	id    int
+}
+
+type delivery struct {
+	ids  []int
+	data []byte
 }
 
 type Hub struct {
-	clients map[int]*Client
-	// rooms map[int][]*Client
-	broadcast chan []byte
-	register chan *Client
+	clients    map[int]*Client
+	register   chan *Client
 	unregister chan *Client
+	deliver    chan delivery
 }
 
 var upgrader = websocket.Upgrader{
 	CheckOrigin: func(r *http.Request) bool {
 		return true
 	},
-	ReadBufferSize: 1024,
+	ReadBufferSize:  1024,
 	WriteBufferSize: 1024,
 }
 
-// NOTE(hieu): wait for content in client inbox and write to the websocket
+var hub = &Hub{
+	clients:    make(map[int]*Client),
+	register:   make(chan *Client),
+	unregister: make(chan *Client),
+	deliver:    make(chan delivery),
+}
+
+func areFriends(a, b int) bool {
+	var count int64
+	db.Table("friendship").
+		Where("status = 'accepted' AND removed_at IS NULL AND ((requester_id = ? AND receiver_id = ?) OR (requester_id = ? AND receiver_id = ?))", a, b, b, a).
+		Count(&count)
+	return count > 0
+}
+
+func getFriends(ctx *gin.Context) {
+	userID := ctx.GetInt("user_id")
+	friends := []Friend{}
+	err := db.Raw(`SELECT u.id, u.username FROM friendship f
+		JOIN users u ON u.id = CASE WHEN f.requester_id = ? THEN f.receiver_id ELSE f.requester_id END
+		WHERE (f.requester_id = ? OR f.receiver_id = ?) AND f.status = 'accepted' AND f.removed_at IS NULL
+		ORDER BY u.username`, userID, userID, userID).Scan(&friends).Error
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get friends"})
+		return
+	}
+	ctx.JSON(http.StatusOK, friends)
+}
+
+func getMessages(ctx *gin.Context) {
+	userID := ctx.GetInt("user_id")
+	friendID, err := strconv.Atoi(ctx.Param("id"))
+	if err != nil || friendID <= 0 || !areFriends(userID, friendID) {
+		ctx.JSON(http.StatusNotFound, gin.H{"error": "Friend not found"})
+		return
+	}
+
+	messages := []DirectMessage{}
+	err = db.Where("(sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?)", userID, friendID, friendID, userID).
+		Order("created_at, id").Find(&messages).Error
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get messages"})
+		return
+	}
+	ctx.JSON(http.StatusOK, messages)
+}
+
 func (client *Client) writePump() {
 	for {
 		select {
@@ -138,6 +197,8 @@ func main() {
 	router.POST("/api/auth/login", handleLogin)
 	router.POST("/api/auth/logout", handleLogout)
 	router.GET("/api/auth/me", requireAuth, handleCurrentUser)
+	router.GET("/api/friends", requireAuth, getFriends)
+	router.GET("/api/messages/:id", requireAuth, getMessages)
 	router.POST("/api/onboarding", requireAuth, handleSaveOnboarding)
 	router.GET("/api/users/:id", getUser)
 	router.GET("/api/user_sport/:id", getUserSport)
