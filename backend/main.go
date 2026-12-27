@@ -39,6 +39,7 @@ func main() {
 	router.GET("/api/users/:id", getUser)
 	router.GET("/api/user_sport/:id", getUserSport)
 	router.GET("/api/user_availability/:id", getUserAvailability)
+	router.GET("/api/sessions", getSessions)
 	router.DELETE("/api/users/:id", deleteUser)
 
 	fmt.Println("Server running on :8080")
