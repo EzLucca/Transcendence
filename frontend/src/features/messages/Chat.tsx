@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import Button from "./components/ui/Button";
-import { useAuth } from "./features/users/AuthProvider";
+import Button from "@/components/ui/Button";
+import { useAuth } from "@/features/users/AuthProvider";
 
 type Friend = { id: number; username: string };
 type DirectMessage = {

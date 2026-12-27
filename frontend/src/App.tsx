@@ -5,7 +5,7 @@ import Onboarding from "./pages/Onboarding";
 import NavigationBar from "./components/layout/NavigationBar";
 import Footer from "./components/layout/Footer";
 import OnboardingGuard from "./features/onboarding/OnboardingGuard";
-import Chat from "./Chat";
+import Chat from "@/features/messages/Chat";
 
 function App() {
   return (
