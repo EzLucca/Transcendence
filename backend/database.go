@@ -353,7 +353,11 @@ var insert_queries = []string{
 	(1, 1, 'Doubles for beginners', 'Rackets available, just bring shoes.', 4,  1799568000, 'Central Tennis Courts', 90),
 	(2, 2, 'Pickup 3v3',            '',                                     3,  1799769600, 'Downtown Gym',          60),
 	(3, 3, 'Morning 5k',            'Easy pace, coffee after.',             10, 1799904600, 'Riverside Park',        45),
-	(4, 4, 'Sunday kickabout',      'All levels welcome.',                  12, 1800108000, 'City Stadium',          120);`,
+	(4, 4, 'Sunday kickabout',      'All levels welcome.',                  12, 1800108000, 'City Stadium',          120),
+	(5, 1, 'Evening singles',       'One spot left, bring your own racket.', 2,  1800291600, 'Central Tennis Courts', 60),
+	(6, 3, 'Long run by the sea',   '15 km, steady pace.',                  15, 1800511200, 'Seaside Promenade',     90),
+	(7, 2, 'Shootaround',           'Free shooting practice, no games.',    6,  1800804600, 'Downtown Gym',          60),
+	(8, 4, '5-a-side',              '',                                     10, 1801591200, 'Indoor Arena',          60);`,
 
 	// session_participants
 	`INSERT INTO session_participants (id, session_id, participant_id) VALUES
@@ -365,7 +369,14 @@ var insert_queries = []string{
 	(6, 3, 1),
 	(7, 3, 4),
 	(8, 4, 3),
-	(9, 4, 5);`,
+	(9, 4, 5),
+	(10, 5, 3),
+	(11, 7, 1),
+	(12, 7, 4),
+	(13, 8, 1),
+	(14, 8, 2),
+	(15, 8, 4),
+	(16, 8, 5);`,
 }
 
 // db is the GORM database handle used throughout the backend.
@@ -381,7 +392,7 @@ func initDatabase() {
 	// NOTE(hieu): change this variable to true to initialize the db cleanly during schema change, fresh install, etc. there is probably better way to do this than directly changing the source code. but for our dev env, it's probably fine. for production stuff, we might need a more elaborate migration scheme specifically for this purpose
 
 	// NOTE(hieu): the database should only be *initialized* once. if you already have a db, set `clean_init` to false
-	clean_init := false
+	clean_init := true
 	db_name := "/data/main.db"
 
 	if clean_init {

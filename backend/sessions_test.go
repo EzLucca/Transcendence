@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"testing"
 	"time"
 
@@ -17,6 +18,10 @@ import (
 //   session 2 Basketball max 3,  participants 2, 3, 5  (full)
 //   session 3 Running    max 10, participants 1, 4
 //   session 4 Football   max 12, participants 3, 5
+//   session 5 Tennis     max 2,  participants 3           (1 spot left)
+//   session 6 Running    max 15, participants none
+//   session 7 Basketball max 6,  participants 1, 4
+//   session 8 Football   max 10, participants 1, 2, 4, 5
 
 // --- Helpers ---
 
@@ -47,7 +52,7 @@ func setupSessionsTest(t *testing.T) *gin.Engine {
 // would send. The login endpoint itself is tested in auth_test.go.
 func loginAs(t *testing.T, userID int) *http.Cookie {
 	t.Helper()
-	token := "test-token"
+	token := "test-token-" + strconv.Itoa(userID) // one token per user
 	hash := sha256.Sum256([]byte(token))
 
 	if err := db.Create(&AuthSession{
@@ -111,6 +116,10 @@ func TestGetSessions(t *testing.T) {
 		2:  {Sport: "Basketball", MaxParticipants: 3, Participants: 3},
 		3:  {Sport: "Running", MaxParticipants: 10, Participants: 2},
 		4:  {Sport: "Football", MaxParticipants: 12, Participants: 2},
+		5:  {Sport: "Tennis", MaxParticipants: 2, Participants: 1},
+		6:  {Sport: "Running", MaxParticipants: 15, Participants: 0},
+		7:  {Sport: "Basketball", MaxParticipants: 6, Participants: 2},
+		8:  {Sport: "Football", MaxParticipants: 10, Participants: 4},
 		99: {Sport: "Tennis", MaxParticipants: 5, Participants: 0},
 	}
 	if len(sessions) != len(want) {
@@ -178,6 +187,28 @@ func TestJoinSession(t *testing.T) {
 	after := listSessions(t, router, cookie)[4]
 	if after.Participants != 3 || !after.Joined {
 		t.Errorf("after refresh: expected 3 participants, joined; got %+v", after)
+	}
+}
+
+// Taking the last free spot works; the next join is rejected as full.
+// Session 1 starts at 2/4 (users 1 and 2).
+func TestJoinSessionLastSpot(t *testing.T) {
+	router := setupSessionsTest(t)
+
+	steps := []struct {
+		userID   int
+		wantCode int
+	}{
+		{3, http.StatusOK},       // 3/4
+		{4, http.StatusOK},       // 4/4: the last spot
+		{5, http.StatusConflict}, // full
+	}
+
+	for _, step := range steps {
+		response := send(router, http.MethodPost, "/api/sessions/1/join", loginAs(t, step.userID))
+		if response.Code != step.wantCode {
+			t.Fatalf("user %d: expected %d, got %d: %s", step.userID, step.wantCode, response.Code, response.Body.String())
+		}
 	}
 }
 
