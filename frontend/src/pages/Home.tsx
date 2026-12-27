@@ -1,5 +1,5 @@
-import SessionList from "../features/sessions/SessionList";
-import { useAuth } from "../features/users/AuthProvider";
+import SessionList from "@/features/sessions/SessionList";
+import { useAuth } from "@/features/users/AuthProvider";
 
 function Home() {
   const { user, loading, error } = useAuth();

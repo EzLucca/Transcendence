@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import Button from "../ui/Button";
+import Button from "@/components/ui/Button";
 import NavigationPopup from "./NavigationPopup";
-import menuIcon from "../../assets/icons/menuIcon.svg";
-import closeIcon from "../../assets/icons/closeIcon.svg";
-import { useAuth } from "../../features/users/AuthProvider";
+import menuIcon from "@/assets/icons/menuIcon.svg";
+import closeIcon from "@/assets/icons/closeIcon.svg";
+import { useAuth } from "@/features/users/AuthProvider";
 
 type Tab = "Home" | "Discover" | "Create" | "Messages" | "Profile" | "Login";
 

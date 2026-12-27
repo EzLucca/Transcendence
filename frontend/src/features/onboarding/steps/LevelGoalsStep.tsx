@@ -1,4 +1,4 @@
-import type { SportOption } from "../onboardingApi";
+import type { SportOption } from "@/features/onboarding/onboardingApi";
 
 export type Level = "" | "beginner" | "intermediate" | "advanced";
 export type Goal = "learn" | "practice" | "teach";

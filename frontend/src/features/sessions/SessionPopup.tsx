@@ -1,5 +1,5 @@
-import Popup from "../../components/ui/Popup";
-import Button from "../../components/ui/Button";
+import Popup from "@/components/ui/Popup";
+import Button from "@/components/ui/Button";
 import type { Session } from "./sessionTypes";
 
 type SessionPopupProps = {

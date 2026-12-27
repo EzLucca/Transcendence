@@ -178,10 +178,7 @@ export default function Chat() {
                   const fromMe = message.sender_id === userId;
                   const bubble = fromMe ? "self-end bg-highlight" : "self-start bg-page-bg";
                   return (
-                    <li
-                      key={message.id}
-                      className={`max-w-[80%] rounded-box px-3 py-2 ${bubble}`}
-                    >
+                    <li key={message.id} className={`max-w-[80%] rounded-box px-3 py-2 ${bubble}`}>
                       <span className="label-text block">
                         {fromMe ? "You" : `@${selectedFriend.username}`}
                       </span>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import Button from "../../../components/ui/Button";
-import { fetchLocations, type LocationOptions } from "../onboardingApi";
+import Button from "@/components/ui/Button";
+import { fetchLocations, type LocationOptions } from "@/features/onboarding/onboardingApi";
 
 type LocationStepProps = {
   cityId: number;

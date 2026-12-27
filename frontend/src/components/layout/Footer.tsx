@@ -1,6 +1,6 @@
 import { useState } from "react";
-import Button from "../ui/Button";
-import Popup from "../ui/Popup";
+import Button from "@/components/ui/Button";
+import Popup from "@/components/ui/Popup";
 
 function Footer() {
   const [privacyPopup, setPrivacyPopup] = useState<boolean>(false);

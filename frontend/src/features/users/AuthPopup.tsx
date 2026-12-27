@@ -1,6 +1,6 @@
 import { useState } from "react";
-import Button from "../../components/ui/Button";
-import Popup from "../../components/ui/Popup";
+import Button from "@/components/ui/Button";
+import Popup from "@/components/ui/Popup";
 import LoginForm from "./LoginForm";
 import CreateUserForm from "./CreateUserForm";
 

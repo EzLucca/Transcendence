@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import Button from "../../../components/ui/Button";
+import Button from "@/components/ui/Button";
 import {
   fetchAvailabilityOptions,
   type AvailabilityOptions,
   type AvailabilitySlot
-} from "../onboardingApi";
+} from "@/features/onboarding/onboardingApi";
 
 type TimesStepProps = {
   availability: AvailabilitySlot[];

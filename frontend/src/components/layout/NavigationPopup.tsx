@@ -1,5 +1,5 @@
-import CreateSessionForm from "../../features/sessions/CreateSessionForm";
-import AuthPopup from "../../features/users/AuthPopup";
+import CreateSessionForm from "@/features/sessions/CreateSessionForm";
+import AuthPopup from "@/features/users/AuthPopup";
 
 type PopupType = "Create" | "Login";
 
