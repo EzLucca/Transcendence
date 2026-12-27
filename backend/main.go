@@ -93,52 +93,64 @@ func getMessages(ctx *gin.Context) {
 }
 
 func (client *Client) writePump() {
-	for {
-		select {
-		case message, ok := <-client.inbox:
-			if !ok {
-				return
-			}
-			if err := client.conn.WriteMessage(websocket.TextMessage, message); err != nil {
-				return
-			}
+	for message := range client.inbox {
+		if err := client.conn.WriteMessage(websocket.TextMessage, message); err != nil {
+			return
 		}
 	}
 }
 
-// NOTE(hieu): read what the client is sending to the websocket and broadcast it to the hub
 func (client *Client) readPump() {
 	defer func() {
 		client.hub.unregister <- client
 		client.conn.Close()
 	}()
 
+	client.conn.SetReadLimit(16384)
 	for {
-		_, message, err := client.conn.ReadMessage()
+		_, raw, err := client.conn.ReadMessage()
 		if err != nil {
-			log.Println("cannot read message")
-			break
+			return
 		}
-		client.hub.broadcast <- message
+
+		var incoming struct {
+			To   int    `json:"to"`
+			Body string `json:"body"`
+		}
+		if json.Unmarshal(raw, &incoming) != nil {
+			continue
+		}
+		body := strings.TrimSpace(incoming.Body)
+		if incoming.To <= 0 || body == "" || len([]rune(body)) > 2000 || !areFriends(client.id, incoming.To) {
+			continue
+		}
+
+		msg := DirectMessage{
+			SenderID:   client.id,
+			ReceiverID: incoming.To,
+			Body:       body,
+			CreatedAt:  time.Now().Unix(),
+		}
+		if db.Create(&msg).Error != nil {
+			continue
+		}
+		payload, err := json.Marshal(msg)
+		if err != nil {
+			continue
+		}
+		client.hub.deliver <- delivery{ids: []int{msg.SenderID, msg.ReceiverID}, data: payload}
 	}
 }
 
 func handleChat(hub *Hub, ctx *gin.Context) {
-	userid := ctx.GetInt("user_id")
-	if client := hub.clients[userid]; client != nil {
-		log.Println("client already connected: ", userid)
-		ctx.AbortWithStatus(http.StatusUnauthorized)
-		return
-	}
-
 	conn, err := upgrader.Upgrade(ctx.Writer, ctx.Request, nil)
 	if err != nil {
 		log.Println("failed to upgrade")
 		return
 	}
 
-	client := &Client{hub: hub, conn: conn, inbox: make(chan []byte, 256), id: userid}
-	client.hub.register <-client
+	client := &Client{hub: hub, conn: conn, inbox: make(chan []byte, 256), id: ctx.GetInt("user_id")}
+	client.hub.register <- client
 
 	go client.writePump()
 	go client.readPump()
@@ -148,23 +160,28 @@ func (hub *Hub) run() {
 	for {
 		select {
 		case client := <-hub.register:
+			if old := hub.clients[client.id]; old != nil {
+				old.conn.Close()
+				close(old.inbox)
+			}
 			hub.clients[client.id] = client
-			log.Println("client register: ", client.id)
 		case client := <-hub.unregister:
-			if _, ok := hub.clients[client.id]; ok {
-				log.Println("unregister client", client.id)
+			if hub.clients[client.id] == client {
 				delete(hub.clients, client.id)
 				close(client.inbox)
 			}
-		case message := <-hub.broadcast:
-			for id, client := range hub.clients {
+		case d := <-hub.deliver:
+			for _, id := range d.ids {
+				client := hub.clients[id]
+				if client == nil {
+					continue
+				}
 				select {
-				case client.inbox <-message:
-					log.Println(string(message))
+				case client.inbox <- d.data:
 				default:
-					close(client.inbox)
 					delete(hub.clients, id)
-					log.Println("close client", client.id)
+					client.conn.Close()
+					close(client.inbox)
 				}
 			}
 		}
@@ -205,15 +222,8 @@ func main() {
 	router.GET("/api/user_availability/:id", getUserAvailability)
 	router.DELETE("/api/users/:id", deleteUser)
 
-	hub := &Hub{
-		clients: make(map[int]*Client),
-		broadcast: make(chan []byte),
-		register: make(chan *Client),
-		unregister: make(chan *Client),
-	}
-
 	go hub.run()
-	router.GET("/ws", requireAuth, func(ctx *gin.Context) {handleChat(hub, ctx)})
+	router.GET("/ws", requireAuth, func(ctx *gin.Context) { handleChat(hub, ctx) })
 
 	fmt.Println("Server running on :8080")
 	log.Println(router.Run(":8080"))
