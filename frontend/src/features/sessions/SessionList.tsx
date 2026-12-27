@@ -23,6 +23,8 @@ function SessionList() {
 
     // useEffect's function can't be async itself, so define one inside and call it.
     async function loadSessions() {
+      // Clear an error from an earlier failed load, e.g. before logging in.
+      setError("");
       try {
         const data = await fetchSessions();
         if (active) setSessions(data);
