@@ -91,6 +91,9 @@ var create_queries = []string{
 	`CREATE TABLE IF NOT EXISTS "sessions" (
 	"id" integer PRIMARY KEY AUTOINCREMENT,
 	sport_id integer,
+	"title" text NOT NULL,
+	"description" text NOT NULL,
+	"max_participants" integer NOT NULL,
 	"date" numeric,
 	"location" text,
 	"duration" numbers,
@@ -102,7 +105,8 @@ var create_queries = []string{
 	session_id integer,
 	participant_id integer,
 	FOREIGN key(session_id) REFERENCES sessions(id),
-	FOREIGN key(participant_id) REFERENCES users(id)
+	FOREIGN key(participant_id) REFERENCES users(id),
+	UNIQUE(session_id, participant_id)					-- can't join twice
 	);`,
 	// auth_sessions keeps track of logged in users.
 	// token_hash is a hash of the random token the backend creates after a successful
@@ -345,11 +349,11 @@ var insert_queries = []string{
 	(10, 7,   5, 2);`,
 
 	// sessions (date as unix timestamp, duration in minutes)
-	`INSERT INTO sessions (id, sport_id, date, location, duration) VALUES
-	(1, 1, 1770000000, 'Central Tennis Courts', 90),
-	(2, 2, 1770086400, 'Downtown Gym',          60),
-	(3, 3, 1770172800, 'Riverside Park',        45),
-	(4, 4, 1770259200, 'City Stadium',          120);`,
+	`INSERT INTO sessions (id, sport_id, title, description, max_participants, date, location, duration) VALUES
+	(1, 1, 'Doubles for beginners', 'Rackets available, just bring shoes.', 4,  1799568000, 'Central Tennis Courts', 90),
+	(2, 2, 'Pickup 3v3',            '',                                     3,  1799769600, 'Downtown Gym',          60),
+	(3, 3, 'Morning 5k',            'Easy pace, coffee after.',             10, 1799904600, 'Riverside Park',        45),
+	(4, 4, 'Sunday kickabout',      'All levels welcome.',                  12, 1800108000, 'City Stadium',          120);`,
 
 	// session_participants
 	`INSERT INTO session_participants (id, session_id, participant_id) VALUES
@@ -361,7 +365,7 @@ var insert_queries = []string{
 	(6, 3, 1),
 	(7, 3, 4),
 	(8, 4, 3),
-	(9, 4, 3);`,
+	(9, 4, 5);`,
 }
 
 // db is the GORM database handle used throughout the backend.
