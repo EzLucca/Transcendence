@@ -1,16 +1,52 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import SessionCard from "./SessionCard";
 import SessionPopup from "./SessionPopup";
-import { mockSessions } from "./mockSessions";
+import { fetchSessions } from "./sessionsApi";
 import type { Session } from "./sessionTypes";
 
 function SessionList() {
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [selectedSession, setSelectedSession] = useState<Session | null>(null);
+
+  // Load sessions from the backend when the list first appears.
+  useEffect(() => {
+    // Ignore a late response if the list was removed in the meantime.
+    let active = true;
+
+    // useEffect's function can't be async itself, so define one inside and call it.
+    async function loadSessions() {
+      try {
+        const data = await fetchSessions();
+        if (active) setSessions(data);
+      } catch {
+        if (active) setError("Could not load sessions. Please refresh to try again.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    loadSessions();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (loading) return <p role="status">Loading sessions…</p>;
+  if (error)
+    return (
+      <p role="alert" className="text-error">
+        {error}
+      </p>
+    );
+  if (sessions.length === 0) return <p>No sessions yet.</p>;
 
   return (
     <>
       <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {mockSessions.map((session) => (
+        {sessions.map((session) => (
           <SessionCard
             key={session.id}
             session={session}
