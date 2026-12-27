@@ -3,7 +3,9 @@ package main
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -72,7 +74,54 @@ func getSessions(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, sessions)
 }
 
-// TODO(#63): stub so the tests compile. Implemented in plan step 4.
+// handleJoinSession adds the logged-in user to a session.
+// Runs behind requireAuth, so user_id is always set.
 func handleJoinSession(ctx *gin.Context) {
-	ctx.JSON(http.StatusNotImplemented, gin.H{"error": "not implemented"})
+	sessionID, err := strconv.Atoi(ctx.Param("id"))
+	if err != nil || sessionID <= 0 {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid session id"})
+		return
+	}
+	userID := ctx.GetInt("user_id")
+
+	// 1. The session must exist.
+	var session Session
+	err = db.Take(&session, sessionID).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		ctx.JSON(http.StatusNotFound, gin.H{"error": "Session not found"})
+		return
+	}
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to join session"})
+		return
+	}
+
+	// 2. The user must not have joined already.
+	var alreadyJoined int64
+	db.Model(&SessionParticipant{}).
+		Where("session_id = ? AND participant_id = ?", sessionID, userID).
+		Count(&alreadyJoined)
+	if alreadyJoined > 0 {
+		ctx.JSON(http.StatusConflict, gin.H{"error": "You already joined this session"})
+		return
+	}
+
+	// 3. The session must have a free spot.
+	var participants int64
+	db.Model(&SessionParticipant{}).Where("session_id = ?", sessionID).Count(&participants)
+	if participants >= int64(session.MaxParticipants) {
+		ctx.JSON(http.StatusConflict, gin.H{"error": "This session is full"})
+		return
+	}
+
+	// 4. Save the join.
+	if err := db.Create(&SessionParticipant{SessionID: sessionID, ParticipantID: userID}).Error; err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to join session"})
+		return
+	}
+
+	// Return the updated session so the frontend can show the new spots left.
+	var updated SessionResponse
+	sessionsQuery(db, userID).Where("sessions.id = ?", sessionID).Scan(&updated)
+	ctx.JSON(http.StatusOK, updated)
 }
