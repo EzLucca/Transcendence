@@ -10,7 +10,10 @@ function SessionList() {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [selectedSession, setSelectedSession] = useState<Session | null>(null);
+  // Store only the id, not a copy: the popup then always shows the latest
+  // data from `sessions`, also after the list reloads on login.
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const selectedSession = sessions.find((s) => s.id === selectedId) ?? null;
 
   // Load sessions when the list first appears, and again when the user
   // logs in or out, so "joined" matches the current user.
@@ -41,7 +44,6 @@ function SessionList() {
   // so spots left updates on the card and in the popup.
   const handleJoined = (updated: Session) => {
     setSessions((current) => current.map((s) => (s.id === updated.id ? updated : s)));
-    setSelectedSession(updated);
   };
 
   if (loading) return <p role="status">Loading sessions…</p>;
@@ -60,7 +62,7 @@ function SessionList() {
           <SessionCard
             key={session.id}
             session={session}
-            onJoin={() => setSelectedSession(session)}
+            onJoin={() => setSelectedId(session.id)}
           />
         ))}
       </div>
@@ -68,7 +70,7 @@ function SessionList() {
       {selectedSession && (
         <SessionPopup
           session={selectedSession}
-          onClose={() => setSelectedSession(null)}
+          onClose={() => setSelectedId(null)}
           onJoined={handleJoined}
         />
       )}
