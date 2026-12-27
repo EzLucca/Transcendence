@@ -19,7 +19,7 @@ function SessionCard({ session, onJoin }: SessionCardProps) {
         <p>
           {formatDate(session.date)} · {formatTime(session.date)} · {session.location}
         </p>
-        <TextButton onClick={onJoin}>Join</TextButton>
+        <TextButton onClick={onJoin}>{session.joined ? "Joined" : "Join"}</TextButton>
       </div>
     </article>
   );

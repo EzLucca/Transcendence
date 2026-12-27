@@ -1,16 +1,19 @@
 import { useEffect, useState } from "react";
 import SessionCard from "./SessionCard";
 import SessionPopup from "./SessionPopup";
+import { useAuth } from "../users/AuthProvider";
 import { fetchSessions } from "./sessionsApi";
 import type { Session } from "./sessionTypes";
 
 function SessionList() {
+  const { user } = useAuth();
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedSession, setSelectedSession] = useState<Session | null>(null);
 
-  // Load sessions from the backend when the list first appears.
+  // Load sessions when the list first appears, and again when the user
+  // logs in or out, so "joined" matches the current user.
   useEffect(() => {
     // Ignore a late response if the list was removed in the meantime.
     let active = true;
@@ -32,7 +35,14 @@ function SessionList() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [user?.id]);
+
+  // Replace the joined session with the updated one from the backend,
+  // so spots left updates on the card and in the popup.
+  const handleJoined = (updated: Session) => {
+    setSessions((current) => current.map((s) => (s.id === updated.id ? updated : s)));
+    setSelectedSession(updated);
+  };
 
   if (loading) return <p role="status">Loading sessions…</p>;
   if (error)
@@ -56,7 +66,11 @@ function SessionList() {
       </div>
 
       {selectedSession && (
-        <SessionPopup session={selectedSession} onClose={() => setSelectedSession(null)} />
+        <SessionPopup
+          session={selectedSession}
+          onClose={() => setSelectedSession(null)}
+          onJoined={handleJoined}
+        />
       )}
     </>
   );

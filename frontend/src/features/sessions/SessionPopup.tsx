@@ -1,14 +1,54 @@
+import { useState } from "react";
 import Popup from "../../components/ui/Popup";
 import Button from "../../components/ui/Button";
+import AuthPopup from "../users/AuthPopup";
+import { useAuth } from "../users/AuthProvider";
+import { joinSession } from "./sessionsApi";
 import { formatDate, formatTime } from "./sessionTypes";
 import type { Session } from "./sessionTypes";
 
 type SessionPopupProps = {
   session: Session;
   onClose: () => void;
+  onJoined: (updated: Session) => void;
 };
 
-function SessionPopup({ session, onClose }: SessionPopupProps) {
+function SessionPopup({ session, onClose, onJoined }: SessionPopupProps) {
+  const { user } = useAuth();
+  const [showLogin, setShowLogin] = useState(false);
+  const [joining, setJoining] = useState(false);
+  const [error, setError] = useState("");
+
+  const isFull = session.participants >= session.max_participants;
+
+  const handleJoin = async () => {
+    // Guests log in first, then come back to this popup.
+    if (!user) {
+      setShowLogin(true);
+      return;
+    }
+
+    setError("");
+    setJoining(true);
+    try {
+      const updated = await joinSession(session.id);
+      onJoined(updated);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Failed to join session");
+    } finally {
+      setJoining(false);
+    }
+  };
+
+  if (showLogin) {
+    return <AuthPopup onClose={() => setShowLogin(false)} />;
+  }
+
+  let buttonText = "Join session";
+  if (session.joined) buttonText = "Joined";
+  else if (isFull) buttonText = "Session full";
+  else if (joining) buttonText = "Joining…";
+
   return (
     <Popup title={session.title} onClose={onClose}>
       <div className="space-y-2">
@@ -20,8 +60,18 @@ function SessionPopup({ session, onClose }: SessionPopupProps) {
         <p>
           {session.participants} / {session.max_participants} going
         </p>
-        {/* TODO: call the sessions API */}
-        <Button className="mt-2 bg-highlight">Join session</Button>
+        {error && (
+          <p role="alert" className="text-error">
+            {error}
+          </p>
+        )}
+        <Button
+          className="mt-2 bg-highlight"
+          onClick={handleJoin}
+          disabled={session.joined || isFull || joining}
+        >
+          {buttonText}
+        </Button>
       </div>
     </Popup>
   );
