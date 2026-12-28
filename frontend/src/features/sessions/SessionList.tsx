@@ -3,7 +3,7 @@ import SessionCard from "./SessionCard";
 import SessionPopup from "./SessionPopup";
 import { useAuth } from "../users/AuthProvider";
 import { fetchSessions } from "./sessionsApi";
-import type { Session } from "./sessionTypes";
+import type { Session } from "../../types";
 
 function SessionList() {
   const { user } = useAuth();
@@ -21,9 +21,7 @@ function SessionList() {
     // Ignore a late response if the list was removed in the meantime.
     let active = true;
 
-    // useEffect's function can't be async itself, so define one inside and call it.
     async function loadSessions() {
-      // Clear an error from an earlier failed load, e.g. before logging in.
       setError("");
       try {
         const data = await fetchSessions();

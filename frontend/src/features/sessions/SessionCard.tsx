@@ -1,6 +1,6 @@
 import TextButton from "../../components/ui/TextButton";
-import { formatDate, formatTime } from "./sessionTypes";
-import type { Session } from "./sessionTypes";
+import { formatDate, formatTime } from "./sessionsApi";
+import type { Session } from "../../types";
 
 type SessionCardProps = {
   session: Session;
