@@ -32,7 +32,7 @@ function SessionPopup({ session, onClose, onJoined }: SessionPopupProps) {
     try {
       // The backend answers with this session's fresh data (participants, joined).
       const joinedSession = await joinSession(session.id);
-      onJoined(joinedSession);
+      onJoined(joinedSession); //handleJoined(joinedSession);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Failed to join session");
     } finally {
