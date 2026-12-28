@@ -10,40 +10,39 @@ function SessionList() {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  // Store only the id, not a copy: the popup then always shows the latest
-  // data from `sessions`, also after the list reloads on login.
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const selectedSession = sessions.find((s) => s.id === selectedId) ?? null;
 
-  // Load sessions when the list first appears, and again when the user
-  // logs in or out, so "joined" matches the current user.
   useEffect(() => {
-    // Ignore a late response if the list was removed in the meantime.
-    let active = true;
+    // Every run of this effect makes its own new flag.
+    let isLatestLoad = true;
 
     async function loadSessions() {
       setError("");
       try {
         const data = await fetchSessions();
-        if (active) setSessions(data);
+        // Only use the answer if no newer load has started in the meantime.
+        if (isLatestLoad) setSessions(data);
       } catch {
-        if (active) setError("Could not load sessions. Please refresh to try again.");
+        if (isLatestLoad) setError("Could not load sessions. Please refresh to try again.");
       } finally {
-        if (active) setLoading(false);
+        if (isLatestLoad) setLoading(false);
       }
     }
 
     loadSessions();
 
     return () => {
-      active = false;
+      isLatestLoad = false;
     };
   }, [user?.id]);
 
-  // Replace the joined session with the updated one from the backend,
-  // so spots left updates on the card and in the popup.
-  const handleJoined = (updated: Session) => {
-    setSessions((current) => current.map((s) => (s.id === updated.id ? updated : s)));
+  const handleJoined = (joinedSession: Session) => {
+    const sessionsAfterJoin = sessions.map((s) => {
+      if (s.id === joinedSession.id) return joinedSession;
+      return s;
+    });
+    setSessions(sessionsAfterJoin);
   };
 
   if (loading) return <p role="status">Loading sessions…</p>;

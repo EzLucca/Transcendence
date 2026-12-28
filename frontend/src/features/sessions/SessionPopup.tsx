@@ -9,7 +9,7 @@ import type { Session } from "../../types";
 type SessionPopupProps = {
   session: Session;
   onClose: () => void;
-  onJoined: (updated: Session) => void;
+  onJoined: (joinedSession: Session) => void;
 };
 
 function SessionPopup({ session, onClose, onJoined }: SessionPopupProps) {
@@ -30,8 +30,9 @@ function SessionPopup({ session, onClose, onJoined }: SessionPopupProps) {
     setError("");
     setJoining(true);
     try {
-      const updated = await joinSession(session.id);
-      onJoined(updated);
+      // The backend answers with this session's fresh data (participants, joined).
+      const joinedSession = await joinSession(session.id);
+      onJoined(joinedSession);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Failed to join session");
     } finally {
