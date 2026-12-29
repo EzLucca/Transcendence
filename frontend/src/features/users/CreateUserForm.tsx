@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { registerUser } from "./usersApi";
 import { useAuth } from "./AuthProvider";
-import InputField from "../../components/ui/InputField";
-import Button from "../../components/ui/Button";
+import InputField from "@/components/ui/InputField";
+import Button from "@/components/ui/Button";
 
 type CreateUserFormProps = {
   onSuccess: () => void;

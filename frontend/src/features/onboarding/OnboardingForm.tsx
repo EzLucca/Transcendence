@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import Button from "../../components/ui/Button";
-import { useAuth } from "../users/AuthProvider";
+import Button from "@/components/ui/Button";
+import { useAuth } from "@/features/users/AuthProvider";
 import {
   fetchSports,
   saveOnboarding,

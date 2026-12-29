@@ -66,6 +66,14 @@ var create_queries = []string{
 	unique (requester_id, receiver_id)
 	);`,
 
+	`CREATE TABLE IF NOT EXISTS "direct_messages" (
+		"id" integer PRIMARY KEY AUTOINCREMENT,
+		sender_id INTEGER NOT NULL REFERENCES users(id),
+		receiver_id INTEGER NOT NULL REFERENCES users(id),
+		body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 2000),
+		created_at INTEGER NOT NULL
+	);`,
+
 	`CREATE TABLE IF NOT EXISTS "day_of_the_week" (
 	"id" integer PRIMARY KEY,
 	"day" string

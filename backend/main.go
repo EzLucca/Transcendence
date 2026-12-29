@@ -9,6 +9,7 @@ import (
 )
 
 func main() {
+	log.SetFlags(log.LstdFlags | log.Lshortfile)
 	initDatabase()
 
 	sqlDB, err := db.DB()
@@ -17,8 +18,6 @@ func main() {
 	}
 	defer sqlDB.Close()
 
-	// Create a Gin router with default middleware.
-	// gin.Default() includes logging and panic recovery.
 	router := gin.Default()
 
 	router.GET("/api/health", func(c *gin.Context) {
@@ -35,13 +34,17 @@ func main() {
 	router.POST("/api/auth/login", handleLogin)
 	router.POST("/api/auth/logout", handleLogout)
 	router.GET("/api/auth/me", requireAuth, handleCurrentUser)
+	router.GET("/api/friends", requireAuth, getFriends)
+	router.GET("/api/messages/:id", requireAuth, getMessages)
 	router.POST("/api/onboarding", requireAuth, handleSaveOnboarding)
 	router.GET("/api/users/:id", getUser)
 	router.GET("/api/user_sport/:id", getUserSport)
 	router.GET("/api/user_availability/:id", getUserAvailability)
 	router.DELETE("/api/users/:id", deleteUser)
 
-	fmt.Println("Server running on :8080")
+	go hub.run()
+	router.GET("/ws", requireAuth, func(ctx *gin.Context) { handleChat(hub, ctx) })
 
+	fmt.Println("Server running on :8080")
 	log.Println(router.Run(":8080"))
 }

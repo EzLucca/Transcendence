@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Navigate, useMatch } from "react-router-dom";
-import { useAuth } from "../users/AuthProvider";
+import { useAuth } from "@/features/users/AuthProvider";
 
 type OnboardingGuardProps = {
   children: ReactNode;

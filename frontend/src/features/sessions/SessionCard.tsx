@@ -1,4 +1,4 @@
-import TextButton from "../../components/ui/TextButton";
+import TextButton from "@/components/ui/TextButton";
 import type { Session } from "./sessionTypes";
 
 type SessionCardProps = {
