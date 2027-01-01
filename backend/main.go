@@ -42,6 +42,7 @@ func main() {
 	router.GET("/api/user_availability/:id", getUserAvailability)
 	router.GET("/api/sessions", getSessions)
 	router.POST("/api/sessions/:id/join", requireAuth, handleJoinSession)
+	router.DELETE("/api/sessions/:id/join", requireAuth, handleLeaveSession)
 	router.DELETE("/api/users/:id", deleteUser)
 
 	go hub.run()

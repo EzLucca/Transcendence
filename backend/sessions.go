@@ -16,6 +16,7 @@ import (
 type SessionResponse struct {
 	ID              int    `json:"id"`
 	Sport           string `json:"sport"`
+	SportID         int    `json:"sport_id"`
 	Title           string `json:"title"`
 	Description     string `json:"description"`
 	Date            int64  `json:"date"`
@@ -29,7 +30,7 @@ type SessionResponse struct {
 // LEFT JOIN keeps sessions that have no participants yet.
 func sessionsQuery(tx *gorm.DB, userID int) *gorm.DB {
 	return tx.Table("sessions").
-		Select(`sessions.id, sports.name AS sport, sessions.title, sessions.description,
+		Select(`sessions.id, sports.name AS sport, sports.id AS sport_id, sessions.title, sessions.description,
 			sessions.date, sessions.location, sessions.duration, sessions.max_participants,
 			COUNT(session_participants.id) AS participants,
 			COUNT(CASE WHEN session_participants.participant_id = ? THEN 1 END) > 0 AS joined`, userID).
@@ -113,6 +114,25 @@ func handleJoinSession(ctx *gin.Context) {
 	}
 
 	// Return the updated session so the frontend can show the new spots left.
+	var updated SessionResponse
+	sessionsQuery(db, userID).Where("sessions.id = ?", sessionID).Scan(&updated)
+	ctx.JSON(http.StatusOK, updated)
+}
+
+// handleLeaveSession removes the logged-in user from a session.
+func handleLeaveSession(ctx *gin.Context) {
+	sessionID := ctx.Param("id")
+	userID := ctx.GetInt("user_id")
+
+	// 1. Delete the user's row for this session.
+	err := db.Where("session_id = ? AND participant_id = ?", sessionID, userID).
+		Delete(&SessionParticipant{}).Error
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to leave session"})
+		return
+	}
+
+	// 2. Send back the updated session.
 	var updated SessionResponse
 	sessionsQuery(db, userID).Where("sessions.id = ?", sessionID).Scan(&updated)
 	ctx.JSON(http.StatusOK, updated)

@@ -45,6 +45,7 @@ func setupSessionsTest(t *testing.T) *gin.Engine {
 	router := gin.New()
 	router.GET("/api/sessions", getSessions)
 	router.POST("/api/sessions/:id/join", requireAuth, handleJoinSession)
+	router.DELETE("/api/sessions/:id/join", requireAuth, handleLeaveSession)
 	return router
 }
 
@@ -261,5 +262,21 @@ func TestJoinSessionRejects(t *testing.T) {
 				t.Errorf("a rejected join changed session_participants: %d rows before, %d after", rowsBefore, rowsAfter)
 			}
 		})
+	}
+}
+
+// A joined user can leave, and the spot is free again.
+func TestLeaveSession(t *testing.T) {
+	router := setupSessionsTest(t)
+	cookie := loginAs(t, 1)
+
+	response := send(router, http.MethodDelete, "/api/sessions/1/join", cookie)
+	if response.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d: %s", response.Code, response.Body.String())
+	}
+
+	after := listSessions(t, router, cookie)[1]
+	if after.Participants != 1 || after.Joined {
+		t.Errorf("expected 1 participant, not joined; got %+v", after)
 	}
 }
