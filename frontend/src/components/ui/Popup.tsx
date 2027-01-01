@@ -9,9 +9,9 @@ type PopupProps = {
 
 function Popup({ title, onClose, children }: PopupProps) {
   return (
-    <div className="fixed inset-0 z-60 overflow-y-auto bg-main-text/50 p-4">
+    <div className="fixed inset-0 z-60 flex overflow-y-auto bg-main-text/50 p-4">
       <section
-        className="mx-auto w-full max-w-2xl rounded-box bg-content-bg p-6"
+        className="m-auto w-full max-w-2xl rounded-box bg-content-bg p-6"
         role="dialog"
         aria-modal="true"
         aria-label={title}
