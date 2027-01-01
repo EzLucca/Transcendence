@@ -1,10 +1,10 @@
 import { useState } from "react";
-import Popup from "../../components/ui/Popup";
-import Button from "../../components/ui/Button";
+import Popup from "@/components/ui/Popup";
+import Button from "@/components/ui/Button";
 import AuthPopup from "../users/AuthPopup";
 import { useAuth } from "../users/AuthProvider";
 import { formatDate, formatTime, joinSession } from "./sessionsApi";
-import type { Session } from "../../types";
+import type { Session } from "@/types";
 
 type SessionPopupProps = {
   session: Session;

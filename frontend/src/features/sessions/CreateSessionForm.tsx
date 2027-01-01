@@ -1,9 +1,9 @@
 import { useState } from "react";
-import Popup from "../../components/ui/Popup";
-import Button from "../../components/ui/Button";
-import InputField from "../../components/ui/InputField";
-import TextAreaField from "../../components/ui/TextAreaField";
-import NumberSelector from "../../components/ui/NumberSelector";
+import Popup from "@/components/ui/Popup";
+import Button from "@/components/ui/Button";
+import InputField from "@/components/ui/InputField";
+import TextAreaField from "@/components/ui/TextAreaField";
+import NumberSelector from "@/components/ui/NumberSelector";
 
 const sports = ["Climbing", "Running", "Skate", "Swim", "Judo", "Gym", "Cycling", "Other"] as const;
 

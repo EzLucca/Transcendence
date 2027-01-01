@@ -1,8 +1,8 @@
 import { useEffect, useState, Fragment } from "react";
-import type { Sport, Availability } from "../types";
-import { useAuth } from "../features/users/AuthProvider";
-import Button from "../components/ui/Button";
-import { getSports, getAvailability } from "../features/users/usersApi";
+import type { Sport, Availability } from "@/types";
+import { useAuth } from "@/features/users/AuthProvider";
+import Button from "@/components/ui/Button";
+import { getSports, getAvailability } from "@/features/users/usersApi";
 
 function Profile() {
   const { user, loading, error } = useAuth();

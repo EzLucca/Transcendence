@@ -1,8 +1,7 @@
-import CreateSessionForm from "../../features/sessions/CreateSessionForm";
-import Popup from "../ui/Popup";
-import AuthPopup from "../../features/users/AuthPopup";
+import CreateSessionForm from "@/features/sessions/CreateSessionForm";
+import AuthPopup from "@/features/users/AuthPopup";
 
-type PopupType = "Create" | "Messages" | "Login";
+type PopupType = "Create" | "Login";
 
 type NavigationPopupProps = {
   popup: PopupType;
@@ -14,15 +13,7 @@ function NavigationPopup({ popup, onClose }: NavigationPopupProps) {
     return <CreateSessionForm popup={popup} onClose={onClose} />;
   }
 
-  if (popup === "Login") {
-    return <AuthPopup onClose={onClose} />;
-  }
-
-  return (
-    <Popup title="Messages" onClose={onClose}>
-      <p>Your messages will appear here.</p>
-    </Popup>
-  );
+  return <AuthPopup onClose={onClose} />;
 }
 
 export default NavigationPopup;

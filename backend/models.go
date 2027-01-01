@@ -127,3 +127,13 @@ type UserSportView struct {
 }
 
 func (UserSportView) TableName() string { return "user_sport_view" }
+
+type DirectMessage struct {
+	ID         int    `json:"id"`
+	SenderID   int    `json:"sender_id"`
+	ReceiverID int    `json:"receiver_id"`
+	Body       string `json:"body"`
+	CreatedAt  int64  `json:"created_at"`
+}
+
+func (DirectMessage) TableName() string { return "direct_messages" }

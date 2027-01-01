@@ -1,4 +1,4 @@
-import type { User, Sport, Availability } from "../../types";
+import type { User, Sport, Availability } from "@/types";
 
 export async function getSports(id: number): Promise<Sport[]> {
   const response = await fetch(`/api/user_sport/${id}`);

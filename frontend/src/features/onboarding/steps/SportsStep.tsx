@@ -1,5 +1,5 @@
-import Button from "../../../components/ui/Button";
-import type { SportOption } from "../onboardingApi";
+import Button from "@/components/ui/Button";
+import type { SportOption } from "@/features/onboarding/onboardingApi";
 
 type SportsStepProps = {
   sports: SportOption[];

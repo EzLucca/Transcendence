@@ -1,4 +1,4 @@
-import OnboardingForm from "../features/onboarding/OnboardingForm";
+import OnboardingForm from "@/features/onboarding/OnboardingForm";
 
 function Onboarding() {
   return (

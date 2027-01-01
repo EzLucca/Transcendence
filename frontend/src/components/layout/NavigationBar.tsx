@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import Button from "../ui/Button";
+import Button from "@/components/ui/Button";
 import NavigationPopup from "./NavigationPopup";
-import menuIcon from "../../assets/icons/menuIcon.svg";
-import closeIcon from "../../assets/icons/closeIcon.svg";
-import { useAuth } from "../../features/users/AuthProvider";
+import menuIcon from "@/assets/icons/menuIcon.svg";
+import closeIcon from "@/assets/icons/closeIcon.svg";
+import { useAuth } from "@/features/users/AuthProvider";
 
 type Tab = "Home" | "Discover" | "Create" | "Messages" | "Profile" | "Login";
 
 function NavigationBar() {
-  const [popup, setPopup] = useState<"Create" | "Messages" | "Login" | null>(null);
+  const [popup, setPopup] = useState<"Create" | "Login" | null>(null);
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
@@ -22,6 +22,7 @@ function NavigationBar() {
 
   let activeTab: Tab = "Home";
   if (location.pathname === "/profile") activeTab = "Profile";
+  if (location.pathname === "/chat") activeTab = "Messages";
   if (location.hash === "#discover") activeTab = "Discover";
   if (popup) activeTab = popup;
 
@@ -43,8 +44,14 @@ function NavigationBar() {
       return;
     }
 
-    if (tab === "Create" || tab === "Messages" || tab === "Login") {
+    if (tab === "Create" || tab === "Login") {
       setPopup(tab);
+      return;
+    }
+
+    if (tab === "Messages") {
+      setPopup(null);
+      navigate("/chat");
       return;
     }
 
@@ -109,9 +116,7 @@ function NavigationBar() {
                 key={tab}
                 className={`w-full border-transparent md:w-auto ${activeTab === tab ? "underline decoration-highlight decoration-4 underline-offset-8" : ""}`}
                 onClick={() => handleTabClick(tab)}
-                aria-current={
-                  activeTab === tab && tab !== "Create" && tab !== "Messages" ? "page" : undefined
-                }
+                aria-current={activeTab === tab && tab !== "Create" ? "page" : undefined}
                 aria-label={tab}
               >
                 {tab}
