@@ -1,4 +1,4 @@
-import type { Session } from "../../types";
+import type { Session } from "@/types";
 
 // Fetch all sessions. The login cookie is sent automatically,
 export async function fetchSessions(): Promise<Session[]> {

@@ -74,7 +74,7 @@ function SessionPopup({ session, onClose, onJoined }: SessionPopupProps) {
           </p>
         )}
         <Button
-          className={"mt-2 bg-highlight"}
+          className="mt-2 bg-highlight"
           onClick={handleJoinOrLeave}
           disabled={(isFull && !session.joined) || joining}
         >
