@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import SessionCard from "./SessionCard";
 import SessionPopup from "./SessionPopup";
+import CreateSessionForm from "./CreateSessionForm";
 import { useAuth } from "../users/AuthProvider";
 import { fetchSessions } from "./sessionsApi";
-import type { Session } from "../../types";
+import type { Session } from "@/types";
 
 function SessionList() {
   const { user } = useAuth();
@@ -11,6 +12,7 @@ function SessionList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [showCreateSession, setShowCreateSession] = useState(false);
   const selectedSession = sessions.find((s) => s.id === selectedId) ?? null;
 
   useEffect(() => {
@@ -64,7 +66,17 @@ function SessionList() {
             onJoin={() => setSelectedId(session.id)}
           />
         ))}
+        <button
+          className="focus-ring hover-lift rounded-box border-dashed p-4 text-left"
+          onClick={() => setShowCreateSession(true)}
+        >
+          <p className="label-text mb-4">Nothing fits?</p>
+          <p className="font-title text-intro">Create your own session +</p>
+        </button>
       </div>
+      {showCreateSession && (
+        <CreateSessionForm popup="Create" onClose={() => setShowCreateSession(false)} />
+      )}
 
       {selectedSession && (
         <SessionPopup
