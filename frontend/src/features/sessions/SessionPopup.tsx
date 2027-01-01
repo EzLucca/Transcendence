@@ -3,7 +3,7 @@ import Popup from "@/components/ui/Popup";
 import Button from "@/components/ui/Button";
 import AuthPopup from "../users/AuthPopup";
 import { useAuth } from "../users/AuthProvider";
-import { formatDate, formatTime, joinSession } from "./sessionsApi";
+import { formatDate, formatTime, joinSession, leaveSession } from "./sessionsApi";
 import type { Session } from "@/types";
 
 type SessionPopupProps = {
@@ -20,21 +20,29 @@ function SessionPopup({ session, onClose, onJoined }: SessionPopupProps) {
 
   const isFull = session.participants >= session.max_participants;
 
-  const handleJoin = async () => {
+  const handleJoinOrLeave = async () => {
     // Guests log in first, then come back to this popup.
     if (!user) {
       setShowLogin(true);
       return;
     }
 
+    if (session.joined) {
+      const wantsToLeave = window.confirm("Leave this session?");
+      if (!wantsToLeave) return;
+    }
+
     setError("");
     setJoining(true);
     try {
       // The backend answers with this session's fresh data (participants, joined).
-      const joinedSession = await joinSession(session.id);
-      onJoined(joinedSession); //handleJoined(joinedSession);
+      if (session.joined) {
+        onJoined(await leaveSession(session.id));
+      } else {
+        onJoined(await joinSession(session.id));
+      }
     } catch (error) {
-      setError(error instanceof Error ? error.message : "Failed to join session");
+      setError(error instanceof Error ? error.message : "Something went wrong");
     } finally {
       setJoining(false);
     }
@@ -45,7 +53,7 @@ function SessionPopup({ session, onClose, onJoined }: SessionPopupProps) {
   }
 
   let buttonText = "Join session";
-  if (session.joined) buttonText = "Joined";
+  if (session.joined) buttonText = "Leave session";
   else if (isFull) buttonText = "Session full";
   else if (joining) buttonText = "Joining…";
 
@@ -66,9 +74,9 @@ function SessionPopup({ session, onClose, onJoined }: SessionPopupProps) {
           </p>
         )}
         <Button
-          className="mt-2 bg-highlight"
-          onClick={handleJoin}
-          disabled={session.joined || isFull || joining}
+          className={"mt-2 bg-highlight"}
+          onClick={handleJoinOrLeave}
+          disabled={(isFull && !session.joined) || joining}
         >
           {buttonText}
         </Button>
