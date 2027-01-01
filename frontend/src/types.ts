@@ -43,6 +43,7 @@ export interface Sport {
 export type Session = {
   id: number;
   sport: string;
+  sport_id: number;
   title: string;
   description: string; // "" when there is none
   date: number; // unix timestamp in seconds: holds both the date and the time
