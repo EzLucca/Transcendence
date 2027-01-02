@@ -209,7 +209,7 @@ func getUser(ctx *gin.Context) {
 
 	var user User
 	err = db.Table("users").
-		Select("id", "username", "email", "first_name", "last_name", "dob").
+		Select("id", "username", "first_name", "last_name").
 		Where("id = ?", id).
 		Take(&user).Error
 
@@ -223,7 +223,12 @@ func getUser(ctx *gin.Context) {
 		return
 	}
 
-	ctx.JSON(http.StatusOK, user)
+	ctx.JSON(http.StatusOK, gin.H{
+		"id":        user.ID,
+		"username":  user.Username,
+		"firstname": user.FirstName,
+		"lastname":  user.LastName,
+	})
 }
 
 func getUserAvailability(ctx *gin.Context) {

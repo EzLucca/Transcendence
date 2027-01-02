@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -256,15 +257,17 @@ func TestGetUser(t *testing.T) {
 		id         string
 		wantStatus int
 		wantBody   string // exact JSON body, used for error cases
-		wantUser   *User  // decoded struct, used for the success case
+		wantUser   gin.H  // exact set of public fields
 	}{
 		{
 			name:       "existing user",
 			id:         "1",
 			wantStatus: http.StatusOK,
-			wantUser: &User{
-				ID: 1, Username: "jsmith", Email: "john.smith@example.com",
-				FirstName: "John", LastName: "Smith", DOB: "1992-03-14",
+			wantUser: gin.H{
+				"id":        float64(1),
+				"username":  "jsmith",
+				"firstname": "John",
+				"lastname":  "Smith",
 			},
 		},
 		{
@@ -312,12 +315,12 @@ func TestGetUser(t *testing.T) {
 			}
 
 			if tc.wantUser != nil {
-				var got User
+				var got gin.H
 				if err := json.NewDecoder(response.Body).Decode(&got); err != nil {
 					t.Fatalf("failed to decode response: %v", err)
 				}
-				if got != *tc.wantUser {
-					t.Errorf("expected user %+v, got %+v", *tc.wantUser, got)
+				if !maps.Equal(got, tc.wantUser) {
+					t.Errorf("expected user %+v, got %+v", tc.wantUser, got)
 				}
 				return
 			}
