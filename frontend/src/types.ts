@@ -39,3 +39,17 @@ export interface Sport {
   user_name: string;
   sport_name: string;
 }
+
+export type Session = {
+  id: number;
+  sport: string;
+  sport_id: number;
+  title: string;
+  description: string; // "" when there is none
+  date: number; // unix timestamp in seconds: holds both the date and the time
+  location: string;
+  duration: number;
+  max_participants: number;
+  participants: number;
+  joined: boolean;
+};

@@ -10,6 +10,20 @@
   --color-border: #333333;
   --color-error: #dc2626;
 
+  /* Sport labels */
+  --color-sport-blue: #1f3bff;
+  --color-sport-red: #c9503a;
+  --color-sport-green: #10853e;
+  --color-sport-raspberry: #c2185b;
+  --color-sport-purple: #7b2d8e;
+  --color-sport-teal: #0b7a75;
+  --color-sport-olive: #5f6b12;
+  --color-sport-ocean: #0b6fa4;
+  --color-sport-maroon: #5c2b2e;
+  --color-sport-slate: #56616f;
+  --color-sport-black: #0a0a0a;
+  --color-sport-brown: #7a4a21;
+
   /* Fonts */
   --font-title: "Archivo Black", sans-serif;
   --font-body: "Archivo Variable", sans-serif;

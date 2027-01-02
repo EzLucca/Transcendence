@@ -84,11 +84,14 @@ type TimeSlot struct {
 func (TimeSlot) TableName() string { return "time_slot" }
 
 type Session struct {
-	ID       int    `gorm:"column:id;primaryKey"`
-	SportID  int    `gorm:"column:sport_id"`
-	Date     int64  `gorm:"column:date"`
-	Location string `gorm:"column:location"`
-	Duration int    `gorm:"column:duration"`
+	ID              int    `gorm:"column:id;primaryKey"`
+	SportID         int    `gorm:"column:sport_id"`
+	Title           string `gorm:"column:title"`
+	Description     string `gorm:"column:description"`
+	MaxParticipants int    `gorm:"column:max_participants"`
+	Date            int64  `gorm:"column:date"`
+	Location        string `gorm:"column:location"`
+	Duration        int    `gorm:"column:duration"`
 }
 
 type SessionParticipant struct {
