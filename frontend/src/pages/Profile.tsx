@@ -1,34 +1,54 @@
 import { useEffect, useState, Fragment } from "react";
-import type { Sport, Availability } from "@/types";
+import type { Sport, Availability, User } from "@/types";
 import { useAuth } from "@/features/users/AuthProvider";
 import Button from "@/components/ui/Button";
 import { getSports, getAvailability } from "@/features/users/usersApi";
 
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const SLOTS = [
+  { id: 1, label: "Mor" },
+  { id: 2, label: "Mid" },
+  { id: 3, label: "Aft" },
+  { id: 4, label: "Eve" },
+  { id: 5, label: "Night" }
+];
+
 function Profile() {
-  const { user, loading, error } = useAuth();
-  const [sports, setSports] = useState<Sport[]>([]);
-  const [availability, setAvailability] = useState<Availability[]>([]);
-
-  useEffect(() => {
-    if (!user) {
-      return;
-    }
-    getSports(user.id).then((data) => setSports(data));
-    getAvailability(user.id).then((data) => setAvailability(data));
-  }, [user]);
-
-  if (loading) return <p>Loading..</p>;
-  if (error) return <p>{error}</p>;
+  const { user } = useAuth();
   if (!user) return <p>Please log in to view your profile.</p>;
 
-  const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  const SLOTS = [
-    { id: 1, label: "Mor" },
-    { id: 2, label: "Mid" },
-    { id: 3, label: "Aft" },
-    { id: 4, label: "Eve" },
-    { id: 5, label: "Night" }
-  ];
+  return <ProfileContent key={user.id} user={user} />;
+}
+
+function ProfileContent({ user }: { user: User }) {
+  const [sports, setSports] = useState<Sport[]>([]);
+  const [availability, setAvailability] = useState<Availability[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    Promise.all([getSports(user.id), getAvailability(user.id)])
+      .then(([sportsData, availabilityData]) => {
+        if (!active) return;
+        setSports(sportsData);
+        setAvailability(availabilityData);
+      })
+      .catch(() => {
+        if (active) setError("Failed to load profile data.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [user.id]);
+
+  if (loading) return <p role="status">Loading profile...</p>;
+  if (error) return <p role="alert">{error}</p>;
 
   const avail_set = new Set(availability.map((a) => `${a.day}|${a.slot_id}`));
 
