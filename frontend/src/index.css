@@ -9,6 +9,8 @@
   --color-focus: #1f3bff;
   --color-border: #333333;
   --color-error: #dc2626;
+  --color-online: #22c55e;
+  --color-offline: #9ca3af;
 
   /* Sport labels */
   --color-sport-blue: #1f3bff;
