@@ -29,6 +29,12 @@ type delivery struct {
 	data []byte
 }
 
+type presence struct {
+	Type   string `json:"type"`
+	UserID int    `json:"user_id"`
+	Online bool   `json:"online"`
+}
+
 type Hub struct {
 	clients    map[int]*Client
 	register   chan *Client
@@ -155,33 +161,62 @@ func handleChat(hub *Hub, ctx *gin.Context) {
 	go client.readPump()
 }
 
+func (hub *Hub) send(id int, data []byte) bool {
+	client := hub.clients[id]
+	if client == nil {
+		return false
+	}
+	select {
+	case client.inbox <- data:
+		return true
+	default:
+		client.conn.Close()
+		return false
+	}
+}
+
+func (hub *Hub) broadcastPresence(userID int, online bool) {
+	data, err := json.Marshal(presence{Type: "presence", UserID: userID, Online: online})
+	if err != nil {
+		return
+	}
+	for id := range hub.clients {
+		if id != userID && areFriends(id, userID) {
+			hub.send(id, data)
+		}
+	}
+}
+
 func (hub *Hub) run() {
 	for {
 		select {
 		case client := <-hub.register:
+			hadConnection := hub.clients[client.id] != nil
 			if old := hub.clients[client.id]; old != nil {
 				old.conn.Close()
 				close(old.inbox)
 			}
 			hub.clients[client.id] = client
+			for id := range hub.clients {
+				if id != client.id && areFriends(client.id, id) {
+					data, err := json.Marshal(presence{Type: "presence", UserID: id, Online: true})
+					if err == nil {
+						hub.send(client.id, data)
+					}
+				}
+			}
+			if !hadConnection {
+				hub.broadcastPresence(client.id, true)
+			}
 		case client := <-hub.unregister:
 			if hub.clients[client.id] == client {
 				delete(hub.clients, client.id)
 				close(client.inbox)
+				hub.broadcastPresence(client.id, false)
 			}
 		case d := <-hub.deliver:
 			for _, id := range d.ids {
-				client := hub.clients[id]
-				if client == nil {
-					continue
-				}
-				select {
-				case client.inbox <- d.data:
-				default:
-					delete(hub.clients, id)
-					client.conn.Close()
-					close(client.inbox)
-				}
+				hub.send(id, d.data)
 			}
 		}
 	}

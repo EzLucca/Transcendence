@@ -18,6 +18,17 @@ function mergeMessages(current: DirectMessage[], incoming: DirectMessage[]) {
   return [...byId.values()].sort((a, b) => a.created_at - b.created_at || a.id - b.id);
 }
 
+function StatusDot({ online }: { online: boolean }) {
+  return (
+    <span
+      role="img"
+      aria-label={online ? "Online" : "Offline"}
+      title={online ? "Online" : "Offline"}
+      className={`inline-block size-2.5 shrink-0 rounded-full ${online ? "bg-online" : "bg-offline"}`}
+    />
+  );
+}
+
 export default function Chat() {
   const { user, loading } = useAuth();
   const userId = user?.id;
@@ -26,6 +37,7 @@ export default function Chat() {
   const [messagesByFriend, setMessagesByFriend] = useState<Record<number, DirectMessage[]>>({});
   const [draft, setDraft] = useState("");
   const [connected, setConnected] = useState(false);
+  const [onlineIds, setOnlineIds] = useState<Set<number>>(new Set());
   const [error, setError] = useState("");
   const socketRef = useRef<WebSocket | null>(null);
 
@@ -63,12 +75,23 @@ export default function Chat() {
     socket.onopen = () => setConnected(true);
     socket.onclose = () => setConnected(false);
     socket.onmessage = (event) => {
-      let message: DirectMessage;
+      let data: DirectMessage & { type?: string; user_id?: number; online?: boolean };
       try {
-        message = JSON.parse(event.data) as DirectMessage;
+        data = JSON.parse(event.data);
       } catch {
         return;
       }
+      if (data.type === "presence" && data.user_id !== undefined) {
+        const id = data.user_id;
+        setOnlineIds((current) => {
+          const next = new Set(current);
+          if (data.online) next.add(id);
+          else next.delete(id);
+          return next;
+        });
+        return;
+      }
+      const message = data;
       const friendId = message.sender_id === userId ? message.receiver_id : message.sender_id;
       setMessagesByFriend((current) => ({
         ...current,
@@ -79,6 +102,7 @@ export default function Chat() {
       socket.close();
       socketRef.current = null;
       setConnected(false);
+      setOnlineIds(new Set());
       setMessagesByFriend({});
       setSelectedId(null);
     };
@@ -151,7 +175,10 @@ export default function Chat() {
                       onClick={() => setSelectedId(friend.id)}
                     >
                       <span className="flex w-full flex-col gap-1">
-                        <span>@{friend.username}</span>
+                        <span className="flex items-center gap-2">
+                          <StatusDot online={onlineIds.has(friend.id)} />
+                          <span>@{friend.username}</span>
+                        </span>
                         {last && (
                           <span className="label-text truncate font-normal normal-case">
                             {last.body}
@@ -172,7 +199,9 @@ export default function Chat() {
         >
           {selectedFriend ? (
             <>
-              <h2 className="intro-text mb-4">@{selectedFriend.username}</h2>
+              <h2 className="intro-text mb-4 flex items-center gap-2">
+                <StatusDot online={onlineIds.has(selectedFriend.id)} />@{selectedFriend.username}
+              </h2>
               <ul className="flex flex-1 flex-col gap-3 overflow-y-auto">
                 {messages.map((message) => {
                   const fromMe = message.sender_id === userId;
